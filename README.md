@@ -1,35 +1,59 @@
+<div align="center">
+
 # HQPlayer Dynamic Web Client
 
-A **zero-dependency**, real-time, responsive Web UI for **Signalyst HQPlayer Embedded / Desktop**, inspired by the official HQPlayer Client desktop app.
+**A zero-dependency, real-time, responsive Web UI for Signalyst HQPlayer Embedded & Desktop**
 
-一個**零外部套件依賴**、仿原廠 **HQPlayer Client** 風格的即時動態網頁遙控介面，支援電腦、手機與平板跨裝置瀏覽，並可直接部署於 Docker / Synology NAS。
+[![Release](https://img.shields.io/github/v/release/chiteng369/hqplayer-web-client?style=flat-square&color=52d273)](https://github.com/chiteng369/hqplayer-web-client/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](LICENSE)
+[![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org/)
+[![Dependencies](https://img.shields.io/badge/Dependencies-Zero-brightgreen?style=flat-square)](#)
+[![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?style=flat-square&logo=docker&logoColor=white)](docker-compose.yml)
 
----
+**English** | [繁體中文](README.zh-TW.md)
 
-## Features / 主要功能
-
-- **Real-Time Telemetry via Native TCP Control API (Port `4321`)**
-  Live ticking track clock (elapsed / remaining toggle), smooth progress bar, processing speed (`1.xx` color-coded), `Limited / Apod` counters, input → output format & bitrate, active Mode / Filter / Shaper / Correction, and Input/Output buffer gauges.
-- **Native Full-Rate `Mtr` Mode (Port `4322`)**
-  Toggle `Mtr` to switch the center stage into **dual-channel (L/R) vertical dBFS meters** (`MaxP`, `Peak`, `MaxR`, `RMS` with yellow/cyan hold markers) + **full 1025-bin, ~43 FPS scrolling FFT spectrogram waterfalls** (`0` – `Nyquist Hz`), while moving the album cover neatly into the bottom of the left panel.
-- **Zero Idle Audio Overhead**
-  When no browser tab is open, the backend automatically disconnects from Port `4322` and pauses Port `4321` polling—imposing **0% idle CPU load** on HQPlayer.
-- **Precision dB Volume Control & Safety Guard**
-  Respects HQPlayer's `<VolumeRange/>` (`min` – `max` dBFS), featuring a precision slider, `±1 dB` micro-step buttons, HQPlayer-style rotary scroll/drag dB dial, Mute/Unmute, keyboard shortcuts (`↑`/`↓`/`M`/`Space`), and an optional **+6 dB jump safety confirmation**.
-- **Cover Art Proxy & Dynamic Glassmorphic Backdrop**
-  Proxies `/cover/current` (with HTTP 307 redirect support) and playlist artwork with blurred ambient background crossfading.
-- **Playlist & Locked DSP Quick-Switch Panel**
-  View the live playback queue or unlock the DSP tab to inspect/change `Mode`, `1x Filter`, `Nx Filter`, `Modulator / Shaper`, and `Output Rate`.
-- **Responsive Mobile Layout & Bilingual UI (`繁體中文` / `English`)**
-  Switch interface language anytime inside the gear Settings modal; phone viewports (`≤ 780px`) automatically re-order into a centered, thumb-friendly layout with side-by-side stereo `Mtr` meters.
+</div>
 
 ---
 
-## Architecture / 系統架構
+## Overview
+
+**HQPlayer Dynamic Web Client** replaces HQPlayer Embedded's static built-in web page (`:8088`) with a modern, glassmorphic, live-updating control interface inspired by the official **HQPlayer Client** desktop app.
+
+It connects directly to HQPlayer's native **TCP XML Control API (`4321`)** and **TCP Binary Meter Stream (`4322`)** over a tiny zero-dependency Node.js backend—giving you live telemetry, full-resolution FFT spectrogram waterfalls, and precision dB volume control on any desktop, phone, or tablet browser.
+
+---
+
+## Key Features
+
+- **Real-Time Engine Telemetry (`TCP 4321`)**
+  - Smoothly ticking track time (click to toggle elapsed / remaining) and live progress bar
+  - Color-coded processing speed (`≥ 1.2x` green, `1.0–1.2x` amber, `< 1.0x` red)
+  - Live `Limited / Apod` counters, input → output format & bitrate, active Mode / Filter / Shaper / Correction
+  - Top **Input & Output buffer fill bars** for instant audio-chain health diagnostics
+- **Official-Style `Mtr` Mode (`TCP 4322`)**
+  - Toggle **`Mtr`** to replace the center cover with **dual-channel (L/R) vertical dBFS meters** (`MaxP`, `Peak`, `MaxR`, `RMS` with yellow/cyan hold markers)
+  - Native **full 1025-bin, ~43 FPS scrolling FFT spectrogram waterfalls** (`0` – `Nyquist Hz`)
+  - Automatically docks a clickable mini album cover at the bottom of the left panel
+- **Zero Idle Load on HQPlayer**
+  - When no browser is connected, the backend automatically closes Port `4322` and pauses Port `4321` polling (**0% idle CPU overhead** on your audio server)
+- **Precision dB Volume Control & Speaker Protection**
+  - Strictly clamped to HQPlayer's `<VolumeRange/>` (`min` – `max` dBFS)
+  - Precision slider, `±1 dB` buttons, rotary scroll/drag dB dial, Mute/Unmute, and keyboard shortcuts
+  - Optional **`+6 dB` jump safety confirmation** to prevent accidental loud bursts on touchscreens
+- **Playlist & Locked DSP Quick-Switch**
+  - Live playback queue plus a safety-locked DSP tab (`Mode`, `1x Filter`, `Nx Filter`, `Modulator / Shaper`, `Output Rate`)
+- **Responsive Mobile Layout & Bilingual UI**
+  - Automatically switches to a centered single-column mobile layout (`≤ 780px`) with side-by-side stereo `Mtr` meters
+  - Instant **English / 繁體中文** switcher inside the Settings gear icon (⚙)
+
+---
+
+## Architecture
 
 ```mermaid
 flowchart LR
-    Browser["Browser (Desktop / Phone / Tablet)"]
+    Browser["Browser (PC / Phone / Tablet)"]
     Node["hqplayer-web-client (Node.js :8089)"]
     TCP4321["HQPlayer :4321 (XML Control API)"]
     TCP4322["HQPlayer :4322 (Binary Meter & 1025-bin FFT)"]
@@ -45,53 +69,75 @@ flowchart LR
 
 ---
 
-## Quick Start / 快速啟動
+## Quick Start
 
-### Option 1: Docker Compose (Recommended for NAS / Linux)
+### 1. Docker Compose (Linux / NAS — Recommended)
 
-1. Copy `.env.example` to `.env` and set `HQP_HOST` to your HQPlayer IP (or edit `docker-compose.yml`, or change it directly in the Web UI gear settings later):
-   ```bash
-   cp .env.example .env
-   ```
-2. Build and start:
-   ```bash
-   docker compose up -d --build
-   ```
-3. Open `http://<server-ip>:8089/` from any browser on your LAN.
+```bash
+git clone https://github.com/chiteng369/hqplayer-web-client.git
+cd hqplayer-web-client
+cp .env.example .env
+# Edit .env and set HQP_HOST to your HQPlayer IP (e.g. 192.168.1.100)
+docker compose up -d --build
+```
 
-### Option 2: Synology DSM Container Manager
+Open `http://<server-ip>:8089/` from any browser on your LAN.
 
-1. Download `hqplayer-web-client-v1.0.0-docker.zip` from [GitHub Releases](https://github.com/chiteng369/hqplayer-web-client/releases).
-2. Upload it to `/docker/hqplayer-web-client/` in **File Station** and extract it in place.
-3. Open **Container Manager → Project → Create**, select `/docker/hqplayer-web-client` with the existing `docker-compose.yml`, and build/start.
-4. Open `http://<NAS-IP>:8089/`, click the gear icon (⚙) in the top-right corner, and enter your HQPlayer IP address.
+### 2. Synology DSM (Container Manager)
 
-### Option 3: Local Node.js (Windows / macOS / Linux)
+1. Download `hqplayer-web-client-v1.0.0-docker.zip` from [Releases](https://github.com/chiteng369/hqplayer-web-client/releases).
+2. In **File Station**, create `/docker/hqplayer-web-client/`, upload the ZIP, and choose **Extract → Extract Here**.
+3. Open **Container Manager → Project → Create**:
+   - **Path**: `/docker/hqplayer-web-client`
+   - **Source**: Use existing `docker-compose.yml` → Build & Start
+4. Open `http://<NAS-IP>:8089/`, click the gear icon (**⚙**), and enter your HQPlayer IP address.
 
-Requires **Node.js 18+** (zero `npm install` needed):
+### 3. Local Node.js (Windows / macOS / Linux)
+
+Requires **Node.js 18+** (no `npm install` required):
 
 ```bash
 HQP_HOST=192.168.1.100 node server.js
 ```
 
-On Windows, you can also double-click `start.bat` and set your HQPlayer IP inside the Web UI gear icon.
+> **Windows users**: Double-click `start.bat` to launch and open `http://localhost:8089/`, then set your HQPlayer IP in the gear icon (**⚙**).
 
 ---
 
-## Environment Variables / 環境變數
+## Configuration
 
-| Variable | Default | Description |
+| Environment Variable | Default | Description |
 | :--- | :--- | :--- |
 | `PORT` | `8089` | Web server listen port |
 | `BIND_HOST` | `0.0.0.0` | Network interface bind address |
-| `HQP_HOST` | `127.0.0.1` | HQPlayer Embedded / Desktop IP or hostname |
+| `HQP_HOST` | `127.0.0.1` | HQPlayer Embedded / Desktop IP or hostname (also editable in Web UI) |
 | `HQP_CONTROL_PORT` | `4321` | HQPlayer XML Control API TCP port |
-| `HQP_METER_PORT` | `4322` | HQPlayer binary meter & FFT TCP port |
-| `HQP_WEB_PORT` | `8088` | HQPlayer Embedded web interface port (cover & DSP options) |
+| `HQP_METER_PORT` | `4322` | HQPlayer binary meter & FFT stream TCP port |
+| `HQP_WEB_PORT` | `8088` | HQPlayer Embedded HTTP port (cover art & DSP options) |
 
 ---
 
-## Development & Tests / 測試
+## Controls & Buffer Guide
+
+### Keyboard Shortcuts & Volume Controls
+
+| Control / Shortcut | Action |
+| :--- | :--- |
+| `↑` / `↓` | Volume `+1 dB` / `-1 dB` |
+| `M` | Mute / Unmute (restores previous dB level) |
+| `Space` | Play / Pause |
+| Rotary dB Dial (bottom-right) | Mouse wheel or vertical drag to fine-tune volume |
+| Click **Time** row | Toggle Elapsed (`1:49 / 5:08`) ↔ Remaining (`-3:19 / 5:08`) |
+| Click Left **Mini Cover** (`Mtr` ON) | Turn off `Mtr` and expand album cover |
+
+### Reading the Input / Output Buffer Bars
+
+- **Top bar (`Input`)**: Audio stream buffered from your source (e.g. LMS / Roon / UPnP). Normally `70–100%`; dropping to `0%` mid-track points to an upstream network or source bottleneck.
+- **Bottom bar (`Output`)**: Processed audio ready for DAC / NAA output. Should stay near `95–100%`; dropping indicates CPU overload (`Speed < 1.0x`) or a downstream NAA issue.
+
+---
+
+## Development & Testing
 
 ```bash
 npm test
@@ -99,4 +145,4 @@ npm test
 
 ## License
 
-[MIT](LICENSE)
+Licensed under the [MIT License](LICENSE).
