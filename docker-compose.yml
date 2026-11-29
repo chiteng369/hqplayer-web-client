@@ -1,0 +1,20 @@
+services:
+  hqplayer-web-client:
+    build: .
+    image: hqplayer-web-client:latest
+    container_name: hqplayer-web-client
+    restart: unless-stopped
+    # Host network mode is recommended on Linux / Synology NAS so the container
+    # can directly reach HQPlayer and LAN cover-art servers without firewall issues.
+    network_mode: host
+    # Alternatively, comment out network_mode above and uncomment ports below:
+    # ports:
+    #   - "8089:8089"
+    environment:
+      - PORT=${PORT:-8089}
+      - BIND_HOST=${BIND_HOST:-0.0.0.0}
+      # Replace 127.0.0.1 with your HQPlayer Embedded / Desktop LAN IP (or change it in Web UI Settings)
+      - HQP_HOST=${HQP_HOST:-127.0.0.1}
+      - HQP_CONTROL_PORT=${HQP_CONTROL_PORT:-4321}
+      - HQP_METER_PORT=${HQP_METER_PORT:-4322}
+      - HQP_WEB_PORT=${HQP_WEB_PORT:-8088}

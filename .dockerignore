@@ -1,0 +1,7 @@
+dist/
+test/
+start.bat
+README.md
+*.zip
+*.tar.gz
+.git/

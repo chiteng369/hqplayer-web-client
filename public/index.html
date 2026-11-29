@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d1117" />
+  <title>HQPlayer Dynamic Web Client</title>
+  <link rel="stylesheet" href="/styles.css?v=9" />
+</head>
+<body>
+  <!-- Dynamic Blurred Cover Art Backdrop -->
+  <div class="backdrop" aria-hidden="true">
+    <div id="backdrop-a" class="backdrop-layer"></div>
+    <div id="backdrop-b" class="backdrop-layer"></div>
+    <div class="backdrop-scrim"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top Header Bar -->
+    <header class="topbar glass">
+      <div class="topbar-left">
+        <span id="conn-dot" class="status-dot offline" data-i18n-title="connStatus"></span>
+        <div class="server-pill">
+          <span id="top-server-name" class="server-name">HQPlayerEmbedded</span>
+          <span id="top-server-meta" class="server-meta" data-i18n="connecting">連線中…</span>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <span id="state-badge" class="state-badge stopped">Stopped</span>
+        <button id="btn-settings" class="icon-btn" data-i18n-title="settingsTitle" aria-label="Settings">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main 3-Column Stage -->
+    <main class="stage">
+      <!-- Left Sidebar: Engine Buffers & Live Telemetry -->
+      <aside class="panel panel-left glass">
+        <div class="panel-header">
+          <div id="info-title" class="info-title">HQPlayerEmbedded:</div>
+          <div id="info-subtitle" class="info-subtitle">Signalyst HQPlayer Embedded / Linux</div>
+        </div>
+
+        <!-- HQPlayer Client-Style Top Input/Output Buffer Bars -->
+        <div class="buffer-bars-top" data-i18n-title="bufferTooltip">
+          <div class="buf-bar-lg"><div id="buf-in" class="buf-fill-lg"></div></div>
+          <div class="buf-bar-lg"><div id="buf-out" class="buf-fill-lg"></div></div>
+        </div>
+
+        <!-- Live Telemetry Grid -->
+        <dl class="telemetry">
+          <div class="t-row">
+            <dt data-i18n="lblTrack">曲目:</dt>
+            <dd id="val-track" class="mono">0 / 0</dd>
+          </div>
+          <div class="t-row clickable" id="row-time" data-i18n-title="timeTooltip">
+            <dt data-i18n="lblTime">時間:</dt>
+            <dd id="val-time" class="mono">0:00 / 0:00</dd>
+          </div>
+          <div class="t-row">
+            <dt data-i18n="lblSpeed">處理速度:</dt>
+            <dd id="val-speed" class="mono speed-ok">0.00x</dd>
+          </div>
+
+          <div class="t-divider"></div>
+
+          <div class="t-row">
+            <dt data-i18n="lblArtist">演出者:</dt>
+            <dd id="val-artist" class="wrap">—</dd>
+          </div>
+          <div class="t-row">
+            <dt data-i18n="lblAlbum">專輯:</dt>
+            <dd id="val-album" class="wrap">—</dd>
+          </div>
+          <div class="t-row">
+            <dt data-i18n="lblSong">歌曲:</dt>
+            <dd id="val-song" class="wrap strong">—</dd>
+          </div>
+
+          <div class="t-divider"></div>
+
+          <div class="t-row">
+            <dt data-i18n="lblLimits">削峰 / 混疊:</dt>
+            <dd id="val-limits" class="mono">0 / 0</dd>
+          </div>
+          <div class="t-row">
+            <dt data-i18n="lblFormat">格式:</dt>
+            <dd id="val-format" class="mono wrap">—</dd>
+          </div>
+          <div class="t-row">
+            <dt data-i18n="lblBitrate">位元率:</dt>
+            <dd id="val-bitrate" class="mono wrap">—</dd>
+          </div>
+
+          <div class="t-divider"></div>
+
+          <div class="t-row">
+            <dt data-i18n="lblMode">模式:</dt>
+            <dd id="val-mode">—</dd>
+          </div>
+          <div class="t-row">
+            <dt data-i18n="lblFilter">濾波器:</dt>
+            <dd id="val-filter" class="wrap">—</dd>
+          </div>
+          <div class="t-row">
+            <dt data-i18n="lblShaper">調變器:</dt>
+            <dd id="val-shaper" class="wrap">—</dd>
+          </div>
+          <div class="t-row">
+            <dt data-i18n="lblCorrection">DAC 校正:</dt>
+            <dd id="val-correction">disabled</dd>
+          </div>
+        </dl>
+
+        <!-- Mini Album Cover shown at bottom of Left Panel when Mtr is ON -->
+        <div id="mini-cover-wrap" class="mini-cover-wrap hidden" data-i18n-title="miniCoverTooltip">
+          <img id="mini-cover-img" class="mini-cover-img hidden" alt="Album Cover" />
+          <div id="mini-cover-placeholder" class="mini-cover-placeholder">
+            <svg viewBox="0 0 120 120" width="44" height="44" fill="none">
+              <circle cx="60" cy="60" r="52" stroke="rgba(255,255,255,0.22)" stroke-width="2" />
+              <circle cx="60" cy="60" r="34" stroke="rgba(255,255,255,0.12)" stroke-width="1.5" />
+              <circle cx="60" cy="60" r="14" stroke="rgba(255,255,255,0.35)" stroke-width="2" />
+              <circle cx="60" cy="60" r="4" fill="rgba(255,255,255,0.45)" />
+            </svg>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Center Stage: Toggles between Hero Album Cover (Mtr OFF) and Dual-Channel Vertical Meter + Spectrogram (Mtr ON) -->
+      <section class="panel-center">
+        <!-- View 1: Album Cover (Mtr OFF) -->
+        <div id="cover-view" class="cover-view">
+          <div class="cover-frame">
+            <img id="cover-img" class="cover-img hidden" alt="Album Cover" />
+            <div id="cover-placeholder" class="cover-placeholder">
+              <svg viewBox="0 0 120 120" width="96" height="96" fill="none">
+                <circle cx="60" cy="60" r="52" stroke="rgba(255,255,255,0.22)" stroke-width="2" />
+                <circle cx="60" cy="60" r="36" stroke="rgba(255,255,255,0.12)" stroke-width="1.5" />
+                <circle cx="60" cy="60" r="14" stroke="rgba(255,255,255,0.35)" stroke-width="2" />
+                <circle cx="60" cy="60" r="4" fill="rgba(255,255,255,0.45)" />
+              </svg>
+              <span id="cover-placeholder-text" data-i18n="waitingPlayback">等待播放中</span>
+            </div>
+          </div>
+          <div class="mobile-now-playing">
+            <div id="mobile-song" class="mobile-song">—</div>
+            <div id="mobile-artist" class="mobile-artist">—</div>
+          </div>
+        </div>
+
+        <!-- View 2: Official HQPlayer Client-Style Dual-Channel Meter + Spectrogram (Mtr ON) -->
+        <div id="mtr-view" class="mtr-view hidden">
+          <!-- Channel 0 (Left) -->
+          <div class="mtr-channel">
+            <div class="vmeter-col">
+              <div class="vmeter-box">
+                <canvas id="vmeter-ch0" width="76" height="260"></canvas>
+              </div>
+              <div class="vmeter-stats mono">
+                <div>MaxP: <span id="ch0-maxp">-∞</span></div>
+                <div>Peak: <span id="ch0-peak">-∞</span></div>
+                <div>MaxR: <span id="ch0-maxr">-∞</span></div>
+                <div>RMS:  <span id="ch0-rms">-∞</span></div>
+              </div>
+            </div>
+            <div class="spec-col">
+              <canvas id="spec-ch0" class="spec-canvas" width="520" height="1025"></canvas>
+              <div id="spec-axis-0" class="spec-axis mono"></div>
+            </div>
+          </div>
+
+          <!-- Channel 1 (Right) -->
+          <div class="mtr-channel">
+            <div class="vmeter-col">
+              <div class="vmeter-box">
+                <canvas id="vmeter-ch1" width="76" height="260"></canvas>
+              </div>
+              <div class="vmeter-stats mono">
+                <div>MaxP: <span id="ch1-maxp">-∞</span></div>
+                <div>Peak: <span id="ch1-peak">-∞</span></div>
+                <div>MaxR: <span id="ch1-maxr">-∞</span></div>
+                <div>RMS:  <span id="ch1-rms">-∞</span></div>
+              </div>
+            </div>
+            <div class="spec-col">
+              <canvas id="spec-ch1" class="spec-canvas" width="520" height="1025"></canvas>
+              <div id="spec-axis-1" class="spec-axis mono"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Sidebar: Playlist & Quick DSP Tabs -->
+      <aside class="panel panel-right glass">
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="playlist" data-i18n="tabPlaylist">播放清單</button>
+          <button class="tab-btn" data-tab="dsp" data-i18n="tabDsp">DSP 設定</button>
+        </div>
+
+        <div id="tab-playlist" class="tab-content active">
+          <ul id="playlist-list" class="playlist-list">
+            <li class="playlist-empty" data-i18n="playlistEmpty">目前沒有曲目</li>
+          </ul>
+        </div>
+
+        <div id="tab-dsp" class="tab-content">
+          <div class="dsp-lock-bar">
+            <span id="dsp-lock-status" class="dsp-lock-hint" data-i18n="dspLocked">已鎖定防誤觸</span>
+            <button id="btn-dsp-lock" class="chip-btn" data-i18n="dspUnlockBtn">解鎖修改</button>
+          </div>
+          <form id="dsp-form" class="dsp-form">
+            <label class="dsp-field">
+              <span data-i18n="dspMode">模式 (Mode)</span>
+              <select id="dsp-mode" name="mode" disabled></select>
+            </label>
+            <label class="dsp-field">
+              <span data-i18n="dspFilter1x">1x 濾波器</span>
+              <select id="dsp-filter1x" name="filter1x" disabled></select>
+            </label>
+            <label class="dsp-field">
+              <span data-i18n="dspFilterNx">Nx 濾波器</span>
+              <select id="dsp-filterNx" name="filterNx" disabled></select>
+            </label>
+            <label class="dsp-field">
+              <span data-i18n="dspShaper">調變器 (Modulator)</span>
+              <select id="dsp-shaper" name="shaper" disabled></select>
+            </label>
+            <label class="dsp-field">
+              <span data-i18n="dspRate">輸出取樣率</span>
+              <select id="dsp-samplerate" name="samplerate" disabled></select>
+            </label>
+            <div class="dsp-actions">
+              <button type="button" id="btn-dsp-refresh" class="btn-secondary" data-i18n="dspRefresh">重新讀取</button>
+              <button type="submit" id="btn-dsp-apply" class="btn-primary" disabled data-i18n="dspApply">套用 DSP</button>
+            </div>
+          </form>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Bottom Transport, Mtr Switch & Precision Volume Dock -->
+    <footer class="dock glass">
+      <!-- Live Smooth Progress Bar -->
+      <div class="progress-wrap">
+        <span id="prog-elapsed" class="prog-time mono">0:00</span>
+        <div class="progress-track">
+          <div id="prog-fill" class="progress-fill"></div>
+          <div id="prog-thumb" class="progress-thumb"></div>
+        </div>
+        <span id="prog-total" class="prog-time mono">0:00</span>
+      </div>
+
+      <div class="controls-row">
+        <!-- Transport Controls -->
+        <div class="transport-group">
+          <button class="ctrl-btn" data-action="previous" data-i18n-title="btnPrev">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+          </button>
+          <button id="btn-play" class="ctrl-btn primary" data-action="play" data-i18n-title="btnPlay">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          </button>
+          <button id="btn-pause" class="ctrl-btn" data-action="pause" data-i18n-title="btnPause">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M6 19h4V5H6zm8-14v14h4V5z"/></svg>
+          </button>
+          <button id="btn-stop" class="ctrl-btn" data-action="stop" data-i18n-title="btnStop">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M6 6h12v12H6z"/></svg>
+          </button>
+          <button class="ctrl-btn" data-action="next" data-i18n-title="btnNext">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+          </button>
+        </div>
+
+        <!-- Mtr Switch + Precision dB Volume Control -->
+        <div class="volume-group">
+          <label class="mtr-toggle" data-i18n-title="mtrTooltip">
+            <input type="checkbox" id="meter-toggle" />
+            <span class="mtr-track"><span class="mtr-thumb"></span></span>
+            <span class="mtr-label">Mtr</span>
+          </label>
+
+          <button id="btn-mute" class="ctrl-btn small" data-i18n-title="btnMute" aria-label="Mute">
+            <svg id="icon-vol-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <svg id="icon-vol-mute" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+          </button>
+
+          <button id="btn-vol-down" class="step-btn" data-i18n-title="volDownTooltip">-1</button>
+
+          <div class="vol-slider-wrap">
+            <input type="range" id="vol-slider" min="-60" max="-6" step="0.5" value="-30" aria-label="Volume (dBFS)" />
+            <div class="vol-bounds mono">
+              <span id="vol-min-lbl">-60 dB</span>
+              <span id="vol-cur-lbl" class="vol-cur-lbl">-30.0 dB</span>
+              <span id="vol-max-lbl">-6 dB</span>
+            </div>
+          </div>
+
+          <button id="btn-vol-up" class="step-btn" data-i18n-title="volUpTooltip">+1</button>
+
+          <!-- HQPlayer Client-Style Rotary dB Dial (Wheel + Drag) -->
+          <div id="vol-dial" class="vol-dial" data-i18n-title="dialTooltip">
+            <span id="dial-above" class="dial-ghost">-29</span>
+            <span id="dial-current" class="dial-main">-30</span>
+            <span id="dial-below" class="dial-ghost">-31</span>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Safety Volume Jump Confirmation Modal -->
+  <div id="vol-guard-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card glass">
+      <h3 data-i18n="volGuardTitle">音量安全確認</h3>
+      <p id="vol-guard-text">確定要大幅調升音量嗎？</p>
+      <div class="modal-actions">
+        <button id="btn-guard-cancel" class="btn-secondary" data-i18n="btnCancel">取消</button>
+        <button id="btn-guard-confirm" class="btn-danger" data-i18n="btnConfirm">確認調整</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card glass">
+      <h3 data-i18n="settingsModalTitle">連線與偏好設定</h3>
+      <form id="settings-form" class="settings-form">
+        <label class="dsp-field">
+          <span data-i18n="lblLanguage">介面語言 / Language</span>
+          <select id="set-lang">
+            <option value="zh">繁體中文 (Traditional Chinese)</option>
+            <option value="en">English</option>
+          </select>
+        </label>
+        <label class="dsp-field">
+          <span data-i18n="lblHost">HQPlayer 主機 IP / Hostname</span>
+          <input type="text" id="set-host" value="127.0.0.1" required />
+        </label>
+        <div class="settings-grid">
+          <label class="dsp-field">
+            <span>Control Port</span>
+            <input type="number" id="set-control-port" value="4321" required />
+          </label>
+          <label class="dsp-field">
+            <span>Meter Port</span>
+            <input type="number" id="set-meter-port" value="4322" required />
+          </label>
+          <label class="dsp-field">
+            <span>Web Port</span>
+            <input type="number" id="set-web-port" value="8088" required />
+          </label>
+        </div>
+        <label class="check-row">
+          <input type="checkbox" id="set-vol-guard" checked />
+          <span data-i18n="lblVolGuard">單次調升超過 +6 dB 時跳出防暴衝確認</span>
+        </label>
+        <div class="modal-actions">
+          <button type="button" id="btn-settings-close" class="btn-secondary" data-i18n="btnClose">關閉</button>
+          <button type="submit" class="btn-primary" data-i18n="btnSave">儲存設定</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/app.js?v=7"></script>
+</body>
+</html>
