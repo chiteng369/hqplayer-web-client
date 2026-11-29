@@ -24,6 +24,21 @@ It connects directly to HQPlayer's native **TCP XML Control API (`4321`)** and *
 
 ---
 
+## Screenshots
+
+### Desktop — `Mtr` Mode (Dual-Channel Vertical Meters + 1025-bin FFT Spectrogram + Mini Cover)
+![Desktop Mtr Mode](docs/screenshots/desktop-mtr.png)
+
+### Desktop — Album Cover Mode (`Mtr` OFF)
+![Desktop Cover Mode](docs/screenshots/desktop-cover.png)
+
+### Mobile Responsive (`390×844` — Side-by-Side Stereo `Mtr` + Controls)
+<p align="center">
+  <img src="docs/screenshots/mobile-mtr.png" alt="Mobile Responsive Mtr View" width="320" />
+</p>
+
+---
+
 ## Key Features
 
 - **Real-Time Engine Telemetry (`TCP 4321`)**

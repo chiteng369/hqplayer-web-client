@@ -24,6 +24,21 @@
 
 ---
 
+## 介面預覽
+
+### 電腦版 — `Mtr` 模式（雙聲道直立電平表 ＋ 1025-bin 高密度頻譜瀑布圖 ＋ 左欄迷你封面）
+![電腦版 Mtr 模式](docs/screenshots/desktop-mtr.png)
+
+### 電腦版 — 專輯封面模式（`Mtr` 關閉）
+![電腦版專輯封面模式](docs/screenshots/desktop-cover.png)
+
+### 手機響應式介面（`390×844` — 並排雙聲道 `Mtr` ＋ 居中播控音量）
+<p align="center">
+  <img src="docs/screenshots/mobile-mtr.png" alt="手機版 Mtr 畫面" width="320" />
+</p>
+
+---
+
 ## 核心特色
 
 - **即時動態引擎遙測（`TCP 4321`）**
