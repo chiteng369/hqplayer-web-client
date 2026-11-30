@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 const { XmlStreamFramer, parseXmlDocument, parseWebDspOptions } = require('../lib/xml-parser');
 const { normalizeStatus, normalizePlaylist, HQPlayerControl } = require('../lib/hqplayer-control');
 const { parseMeterFrame } = require('../lib/hqplayer-meter');
+const palettes = require('../public/palettes');
 
 test('XmlStreamFramer handles concatenated and fragmented HQPlayer XML docs', () => {
   const framer = new XmlStreamFramer();
@@ -115,4 +116,51 @@ test('parseWebDspOptions parses select dropdowns from HQPlayer HTML', () => {
   assert.equal(parsed.mode.options.length, 2);
   assert.equal(parsed.shaper.selected, '20');
   assert.equal(parsed.shaper.options[0].label, 'ASDM7EC-super');
+});
+
+test('HQPlayer spectrogram palettes expose all 11 official schemes with valid 256-entry RGB LUTs', () => {
+  const expectedOrder = [
+    'white-black',
+    'hsv',
+    'light',
+    'temp',
+    'black-white-red',
+    'black-green-red',
+    'black-green-white',
+    'black-green-yellow',
+    'black-green-red-yellow',
+    'black-green',
+    'black-white',
+  ];
+  assert.deepEqual(palettes.PALETTE_ORDER, expectedOrder);
+  assert.equal(palettes.DEFAULT_PALETTE, 'temp');
+
+  for (const name of expectedOrder) {
+    const lut = palettes.buildPaletteLut(name);
+    assert.equal(lut.length, 256 * 3, `LUT size for ${name}`);
+    for (let i = 0; i < lut.length; i++) {
+      assert.ok(lut[i] >= 0 && lut[i] <= 255);
+    }
+    const grad = palettes.paletteCssGradient(name);
+    assert.ok(grad.startsWith('linear-gradient(to right,'));
+    const bg = palettes.paletteBgColor(name);
+    assert.ok(bg.startsWith('rgb('));
+  }
+
+  // Spot-check key color endpoints
+  const wb = palettes.buildPaletteLut('white-black');
+  assert.deepEqual([wb[0], wb[1], wb[2]], [255, 255, 255]);
+  assert.deepEqual([wb[255 * 3], wb[255 * 3 + 1], wb[255 * 3 + 2]], [0, 0, 0]);
+
+  const hsv = palettes.buildPaletteLut('hsv');
+  assert.deepEqual([hsv[0], hsv[1], hsv[2]], [255, 0, 0]);
+  assert.equal(hsv[255 * 3 + 2], 255); // peak ends in blue
+
+  const bgry = palettes.buildPaletteLut('black-green-red-yellow');
+  assert.deepEqual([bgry[0], bgry[1], bgry[2]], [0, 0, 0]);
+  assert.ok(bgry[255 * 3] > 240 && bgry[255 * 3 + 1] > 230 && bgry[255 * 3 + 2] < 50); // peak yellow
+
+  // Unknown name falls back safely to default 'temp'
+  assert.equal(palettes.resolvePaletteName('non-existent'), 'temp');
+  assert.deepEqual(palettes.buildPaletteLut('non-existent'), palettes.buildPaletteLut('temp'));
 });

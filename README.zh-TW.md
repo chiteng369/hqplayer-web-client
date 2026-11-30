@@ -49,6 +49,7 @@
 - **原廠風格 `Mtr` 模式（`TCP 4322`）**
   - 開啟底部 **`Mtr`** 開關即可切換為 **左／右雙聲道直立 dBFS 電平表**（含黃線 `MaxP`、青線 `MaxR`、深綠 `Peak`、亮綠 `RMS` 與兩位小數數值）
   - 原生全解析度 **`1025-bin`、~43 FPS 零丟幀連續捲動 FFT 頻譜瀑布圖**（`0` ～ `Nyquist Hz`）
+  - 內建 **11 種原廠 HQPlayer Client 頻譜色盤**（`white-black`、`hsv`、`light`、`temp`、`black-white-red`、`black-green-red`、`black-green-white`、`black-green-yellow`、`black-green-red-yellow`、`black-green`、`black-white`），附即時色階預覽條與整張瀑布圖瞬間重繪
   - 開啟 `Mtr` 時自動將專輯封面縮圖移至左欄下方空白處，點擊即可放大回封面模式
 - **對 HQPlayer 零閒置負擔**
   - 當沒有任何瀏覽器開啟網頁時，後端自動關閉 Port `4322` 串流並暫停 Port `4321` 輪詢，對音訊主機維持 **0% 額外 CPU 負載**
@@ -58,9 +59,11 @@
   - 內建「**單次調升超過 `+6 dB` 跳出確認**」保護，避免手機誤觸滑桿突然暴衝
 - **播放清單與安全上鎖的 DSP 快速切換**
   - 右側分頁可檢視目前佇列，或解鎖 DSP 分頁切換 `Mode`、`1x Filter`、`Nx Filter`、`Modulator / Shaper` 與 `Output Rate`
-- **行動裝置最佳化與雙語介面**
+- **桌面大中小自適應、行動裝置最佳化與雙語介面**
+  - 桌面版隨視窗大小自動切換 **小／中／大** 三段比例，亦可於右上角齒輪（**⚙**）手動設定 **桌面版面**、**文字大小（小／中／大）** 與 **介面比例（`75% ～ 130%`＋一鍵重設）**
   - 手機螢幕（`≤ 780px`）自動切為居中單欄排版，第一屏即可操作封面／並排雙聲道 `Mtr` 與完整播控音量
-  - 點擊右上角齒輪（**⚙**）可即時切換 **繁體中文 / English** 並自動記憶
+  - 齒輪設定支援「**即時預覽 ＋ 取消／Esc 還原 ＋ 儲存才寫入**」，僅改介面偏好時不會中斷 HQPlayer 連線
+  - 內建 **繁體中文 / English** 即時切換並自動記憶
 
 ---
 
@@ -100,7 +103,7 @@ docker compose up -d --build
 
 ### 方式二：Synology DSM（Container Manager 圖形化部署）
 
-1. 前往 [GitHub Releases](https://github.com/chiteng369/hqplayer-web-client/releases) 下載 `hqplayer-web-client-v1.0.0-docker.zip`。
+1. 前往 [GitHub Releases](https://github.com/chiteng369/hqplayer-web-client/releases) 下載 `hqplayer-web-client-v1.1.0-docker.zip`。
 2. 打開 DSM **File Station**，在 `/docker` 下建立 `hqplayer-web-client` 資料夾，上傳 ZIP 後按右鍵選「**解壓縮 → 解壓縮到此處**」。
 3. 打開 **Container Manager → 專案（Project）→ 新增（Create）**：
    - **路徑**：選擇 `/docker/hqplayer-web-client`

@@ -49,6 +49,7 @@ It connects directly to HQPlayer's native **TCP XML Control API (`4321`)** and *
 - **Official-Style `Mtr` Mode (`TCP 4322`)**
   - Toggle **`Mtr`** to replace the center cover with **dual-channel (L/R) vertical dBFS meters** (`MaxP`, `Peak`, `MaxR`, `RMS` with yellow/cyan hold markers)
   - Native **full 1025-bin, ~43 FPS scrolling FFT spectrogram waterfalls** (`0` – `Nyquist Hz`)
+  - **11 official HQPlayer Client spectrogram color palettes** (`white-black`, `hsv`, `light`, `temp`, `black-white-red`, `black-green-red`, `black-green-white`, `black-green-yellow`, `black-green-red-yellow`, `black-green`, `black-white`) with live gradient preview and instant full-waterfall repaint
   - Automatically docks a clickable mini album cover at the bottom of the left panel
 - **Zero Idle Load on HQPlayer**
   - When no browser is connected, the backend automatically closes Port `4322` and pauses Port `4321` polling (**0% idle CPU overhead** on your audio server)
@@ -58,8 +59,10 @@ It connects directly to HQPlayer's native **TCP XML Control API (`4321`)** and *
   - Optional **`+6 dB` jump safety confirmation** to prevent accidental loud bursts on touchscreens
 - **Playlist & Locked DSP Quick-Switch**
   - Live playback queue plus a safety-locked DSP tab (`Mode`, `1x Filter`, `Nx Filter`, `Modulator / Shaper`, `Output Rate`)
-- **Responsive Mobile Layout & Bilingual UI**
-  - Automatically switches to a centered single-column mobile layout (`≤ 780px`) with side-by-side stereo `Mtr` meters
+- **Adaptive Desktop & Mobile Layouts, Display Scaling & Bilingual UI**
+  - Desktop automatically adapts across **Small / Medium / Large** tiers as you resize the window, with Gear Settings controls for **Desktop Layout**, **Text Size** (`Small / Medium / Large`), and **UI Scale** (`75%–130%` + one-click Reset)
+  - Mobile (`≤ 780px`) switches to a centered single-column layout with side-by-side stereo `Mtr` meters
+  - Live-preview Settings modal (**Cancel / Esc** reverts previewed changes; **Save** commits cleanly without reconnecting HQPlayer unless host/ports changed)
   - Instant **English / 繁體中文** switcher inside the Settings gear icon (⚙)
 
 ---
@@ -100,7 +103,7 @@ Open `http://<server-ip>:8089/` from any browser on your LAN.
 
 ### 2. Synology DSM (Container Manager)
 
-1. Download `hqplayer-web-client-v1.0.0-docker.zip` from [Releases](https://github.com/chiteng369/hqplayer-web-client/releases).
+1. Download `hqplayer-web-client-v1.1.0-docker.zip` from [Releases](https://github.com/chiteng369/hqplayer-web-client/releases).
 2. In **File Station**, create `/docker/hqplayer-web-client/`, upload the ZIP, and choose **Extract → Extract Here**.
 3. Open **Container Manager → Project → Create**:
    - **Path**: `/docker/hqplayer-web-client`

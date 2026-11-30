@@ -62,6 +62,17 @@
       btnCancel: '取消',
       btnConfirm: '確認調整',
       lblLanguage: '介面語言 / Language',
+      lblSpecPalette: '頻譜色盤 / Spectrogram Palette',
+      lblPaletteLow: '低 (-132 dB)',
+      lblPaletteHigh: '高 (-12 dB)',
+      lblLayoutSize: '桌面版面',
+      lblFontSize: '文字大小',
+      lblUiScale: '介面比例',
+      optAuto: '自動（隨視窗）',
+      optSmall: '小',
+      optMedium: '中',
+      optLarge: '大',
+      btnReset: '重設',
       lblHost: 'HQPlayer 主機 IP / Hostname',
       lblVolGuard: '單次調升超過 +6 dB 時跳出防暴衝確認',
       btnClose: '關閉',
@@ -82,6 +93,7 @@
       toastDspApplyFail: (e) => `套用失敗：${e}`,
       toastDspConnErr: '套用 DSP 時連線失敗',
       toastSettingsSaved: (h) => `設定已儲存（主機：${h}）`,
+      toastPrefsSaved: '偏好設定已儲存',
       toastSettingsErr: '儲存設定失敗',
     },
     en: {
@@ -141,6 +153,17 @@
       btnCancel: 'Cancel',
       btnConfirm: 'Confirm',
       lblLanguage: 'Language / 介面語言',
+      lblSpecPalette: 'Spectrogram Palette',
+      lblPaletteLow: 'Low (-132 dB)',
+      lblPaletteHigh: 'High (-12 dB)',
+      lblLayoutSize: 'Desktop Layout',
+      lblFontSize: 'Text Size',
+      lblUiScale: 'UI Scale',
+      optAuto: 'Auto (Window)',
+      optSmall: 'Small',
+      optMedium: 'Medium',
+      optLarge: 'Large',
+      btnReset: 'Reset',
       lblHost: 'HQPlayer Host IP / Hostname',
       lblVolGuard: 'Confirm single volume jumps above +6 dB',
       btnClose: 'Close',
@@ -161,45 +184,35 @@
       toastDspApplyFail: (e) => `Apply failed: ${e}`,
       toastDspConnErr: 'Connection error while applying DSP',
       toastSettingsSaved: (h) => `Settings saved (Host: ${h})`,
+      toastPrefsSaved: 'Preferences saved',
       toastSettingsErr: 'Failed to save settings',
     },
   };
 
-  // Precompute HQPlayer-style vivid spectrogram colormap LUT (256 x RGB):
-  // Black -> Deep Blue -> Cobalt -> Electric Cyan -> Emerald Green -> Bright Green -> Yellow -> Red
-  const COLOR_LUT = new Uint8Array(256 * 3);
-  (() => {
-    const stops = [
-      [0, 0, 0, 0],
-      [26, 0, 6, 48],
-      [68, 0, 38, 195],
-      [112, 0, 145, 245],
-      [152, 0, 230, 175],
-      [192, 40, 248, 70],
-      [228, 240, 242, 22],
-      [255, 255, 55, 30],
-    ];
-    for (let i = 0; i < 256; i++) {
-      let s0 = stops[0];
-      let s1 = stops[stops.length - 1];
-      for (let k = 0; k < stops.length - 1; k++) {
-        if (i >= stops[k][0] && i <= stops[k + 1][0]) {
-          s0 = stops[k];
-          s1 = stops[k + 1];
-          break;
-        }
-      }
-      const span = Math.max(1, s1[0] - s0[0]);
-      const t = (i - s0[0]) / span;
-      COLOR_LUT[i * 3 + 0] = Math.round(s0[1] + (s1[1] - s0[1]) * t);
-      COLOR_LUT[i * 3 + 1] = Math.round(s0[2] + (s1[2] - s0[2]) * t);
-      COLOR_LUT[i * 3 + 2] = Math.round(s0[3] + (s1[3] - s0[3]) * t);
-    }
-  })();
+  // Official HQPlayer spectrogram color palettes (from /palettes.js)
+  const PALETTES = window.HQP_PALETTES;
+  const FONT_SCALE_MAP = { sm: 0.88, md: 1.0, lg: 1.16 };
+
+  function loadStoredUiScale() {
+    const stored = localStorage.getItem('hqp_ui_scale');
+    if (stored === null || stored === '') return 100;
+    const raw = Number(stored);
+    if (!Number.isFinite(raw) || raw <= 0) return 100;
+    return Math.max(75, Math.min(130, Math.round(raw / 5) * 5));
+  }
+
+  function loadStoredChoice(key, allowed, fallback) {
+    const val = localStorage.getItem(key);
+    return allowed.includes(val) ? val : fallback;
+  }
 
   // App state
   const state = {
     lang: localStorage.getItem('hqp_lang') === 'en' ? 'en' : 'zh',
+    specPalette: PALETTES.resolvePaletteName(localStorage.getItem('hqp_spec_palette') || PALETTES.DEFAULT_PALETTE),
+    layoutSize: loadStoredChoice('hqp_layout_size', ['auto', 'sm', 'md', 'lg'], 'auto'),
+    fontSize: loadStoredChoice('hqp_font_size', ['sm', 'md', 'lg'], 'md'),
+    uiScale: loadStoredUiScale(),
     connected: false,
     config: { host: '127.0.0.1', controlPort: 4321, meterPort: 4322, webPort: 8088 },
     info: null,
@@ -227,15 +240,61 @@
     ],
   };
 
+  let activeLut = PALETTES.buildPaletteLut(state.specPalette);
+
+  function computeAutoDesktopTier() {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    if (w >= 1560 && h >= 760) return 'lg';
+    if (w < 1200 || h < 700) return 'sm';
+    return 'md';
+  }
+
+  function applyDisplayPrefs({ persist = true } = {}) {
+    const root = document.documentElement;
+    const resolvedTier = state.layoutSize === 'auto' ? computeAutoDesktopTier() : state.layoutSize;
+    root.dataset.desktopSize = resolvedTier;
+    root.style.setProperty('--font-scale', String(FONT_SCALE_MAP[state.fontSize] || 1));
+    root.style.setProperty('--ui-scale', String((state.uiScale / 100).toFixed(2)));
+
+    if (persist) {
+      localStorage.setItem('hqp_layout_size', state.layoutSize);
+      localStorage.setItem('hqp_font_size', state.fontSize);
+      localStorage.setItem('hqp_ui_scale', String(state.uiScale));
+    }
+
+    if ($('set-layout-size')) $('set-layout-size').value = state.layoutSize;
+    if ($('set-font-size')) $('set-font-size').value = state.fontSize;
+    if ($('set-ui-scale')) $('set-ui-scale').value = String(state.uiScale);
+    if ($('ui-scale-val')) $('ui-scale-val').textContent = `${state.uiScale}%`;
+  }
+
+  function applySpecPalette(name, { redraw = true, persist = true } = {}) {
+    const resolved = PALETTES.resolvePaletteName(name);
+    state.specPalette = resolved;
+    activeLut = PALETTES.buildPaletteLut(resolved);
+    if (persist) {
+      localStorage.setItem('hqp_spec_palette', resolved);
+    }
+
+    if ($('set-spec-palette')) $('set-spec-palette').value = resolved;
+    const bar = $('palette-preview-bar');
+    if (bar) bar.style.background = PALETTES.paletteCssGradient(resolved);
+
+    if (redraw) redrawAllSpectrograms();
+  }
+
   function tr(key, ...args) {
     const dict = I18N[state.lang] || I18N.zh;
     const val = dict[key] ?? I18N.zh[key] ?? key;
     return typeof val === 'function' ? val(...args) : val;
   }
 
-  function applyLanguage(lang) {
+  function applyLanguage(lang, { persist = true } = {}) {
     state.lang = lang === 'en' ? 'en' : 'zh';
-    localStorage.setItem('hqp_lang', state.lang);
+    if (persist) {
+      localStorage.setItem('hqp_lang', state.lang);
+    }
     document.documentElement.lang = state.lang === 'en' ? 'en' : 'zh-Hant';
     $('set-lang').value = state.lang;
 
@@ -405,8 +464,42 @@
     return arr;
   }
 
-  // Reusable 1px-wide column buffers for zero-GC 43+ FPS high-density waterfall rendering
+  // Reusable 1px-wide column buffers + raw FFT history ring buffer for instant full-waterfall palette repaint
   const specColCache = {};
+  const specHistory = {};
+
+  function getSpecHistory(canvasId, width) {
+    let hist = specHistory[canvasId];
+    if (!hist || hist.cols.length !== width) {
+      hist = { cols: new Array(width), head: 0, count: 0 };
+      specHistory[canvasId] = hist;
+    }
+    return hist;
+  }
+
+  function paintColumnPixels(data, H, specBytes, lut) {
+    const numBins = specBytes.length;
+    if (numBins === H) {
+      for (let y = 0; y < H; y++) {
+        const v = specBytes[H - 1 - y];
+        const p = y * 4;
+        data[p] = lut[v * 3 + 0];
+        data[p + 1] = lut[v * 3 + 1];
+        data[p + 2] = lut[v * 3 + 2];
+        data[p + 3] = 255;
+      }
+    } else {
+      for (let y = 0; y < H; y++) {
+        const binIdx = Math.min(numBins - 1, Math.floor(((H - 1 - y) / H) * numBins));
+        const v = specBytes[binIdx];
+        const p = y * 4;
+        data[p] = lut[v * 3 + 0];
+        data[p + 1] = lut[v * 3 + 1];
+        data[p + 2] = lut[v * 3 + 2];
+        data[p + 3] = 255;
+      }
+    }
+  }
 
   function pushSpectrogramColumn(canvasId, specBytes) {
     const canvas = $(canvasId);
@@ -414,6 +507,11 @@
     const ctx = canvas.getContext('2d');
     const W = canvas.width;
     const H = canvas.height;
+
+    const hist = getSpecHistory(canvasId, W);
+    hist.cols[hist.head] = specBytes;
+    hist.head = (hist.head + 1) % W;
+    if (hist.count < W) hist.count++;
 
     // Shift waterfall left by exactly 1 crisp pixel per native HQPlayer FFT frame
     ctx.drawImage(canvas, 1, 0, W - 1, H, 0, 0, W - 1, H);
@@ -423,39 +521,85 @@
       colImg = ctx.createImageData(1, H);
       specColCache[canvasId] = colImg;
     }
-    const data = colImg.data;
-    const numBins = specBytes.length;
-
-    if (numBins === H) {
-      // Exact 1:1 native bin-to-pixel mapping (1025 FFT bins -> 1025 vertical pixels)
-      for (let y = 0; y < H; y++) {
-        const v = specBytes[H - 1 - y];
-        const p = y * 4;
-        data[p] = COLOR_LUT[v * 3 + 0];
-        data[p + 1] = COLOR_LUT[v * 3 + 1];
-        data[p + 2] = COLOR_LUT[v * 3 + 2];
-        data[p + 3] = 255;
-      }
-    } else {
-      for (let y = 0; y < H; y++) {
-        const binIdx = Math.min(numBins - 1, Math.floor(((H - 1 - y) / H) * numBins));
-        const v = specBytes[binIdx];
-        const p = y * 4;
-        data[p] = COLOR_LUT[v * 3 + 0];
-        data[p + 1] = COLOR_LUT[v * 3 + 1];
-        data[p + 2] = COLOR_LUT[v * 3 + 2];
-        data[p + 3] = 255;
-      }
-    }
+    paintColumnPixels(colImg.data, H, specBytes, activeLut);
     ctx.putImageData(colImg, W - 1, 0);
   }
 
-  function clearSpectrograms() {
+  function redrawAllSpectrograms() {
+    const bg = PALETTES.paletteBgColor(state.specPalette);
     for (const id of ['spec-ch0', 'spec-ch1']) {
       const c = $(id);
       if (!c) continue;
       const ctx = c.getContext('2d');
-      ctx.fillStyle = '#000000';
+      const W = c.width;
+      const H = c.height;
+      const hist = specHistory[id];
+
+      if (!hist || hist.count === 0) {
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+        continue;
+      }
+
+      const fullImg = ctx.createImageData(W, H);
+      const out = fullImg.data;
+      const bgR = activeLut[0];
+      const bgG = activeLut[1];
+      const bgB = activeLut[2];
+      const padLeft = W - hist.count;
+
+      if (padLeft > 0) {
+        for (let y = 0; y < H; y++) {
+          const rowOff = y * W * 4;
+          for (let x = 0; x < padLeft; x++) {
+            const p = rowOff + x * 4;
+            out[p] = bgR;
+            out[p + 1] = bgG;
+            out[p + 2] = bgB;
+            out[p + 3] = 255;
+          }
+        }
+      }
+
+      const startIdx = (hist.head - hist.count + W) % W;
+      for (let i = 0; i < hist.count; i++) {
+        const col = hist.cols[(startIdx + i) % W];
+        const x = padLeft + i;
+        if (!col) continue;
+        const numBins = col.length;
+        if (numBins === H) {
+          for (let y = 0; y < H; y++) {
+            const v = col[H - 1 - y];
+            const p = (y * W + x) * 4;
+            out[p] = activeLut[v * 3 + 0];
+            out[p + 1] = activeLut[v * 3 + 1];
+            out[p + 2] = activeLut[v * 3 + 2];
+            out[p + 3] = 255;
+          }
+        } else {
+          for (let y = 0; y < H; y++) {
+            const binIdx = Math.min(numBins - 1, Math.floor(((H - 1 - y) / H) * numBins));
+            const v = col[binIdx];
+            const p = (y * W + x) * 4;
+            out[p] = activeLut[v * 3 + 0];
+            out[p + 1] = activeLut[v * 3 + 1];
+            out[p + 2] = activeLut[v * 3 + 2];
+            out[p + 3] = 255;
+          }
+        }
+      }
+      ctx.putImageData(fullImg, 0, 0);
+    }
+  }
+
+  function clearSpectrograms() {
+    const bg = PALETTES.paletteBgColor(state.specPalette);
+    for (const id of ['spec-ch0', 'spec-ch1']) {
+      delete specHistory[id];
+      const c = $(id);
+      if (!c) continue;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = bg;
       ctx.fillRect(0, 0, c.width, c.height);
     }
   }
@@ -1041,16 +1185,105 @@
       if (target !== null) commitVolume(target, true);
     });
 
-    // Settings modal + Instant Language Switcher
+    // Settings modal: Live Preview while open, Revert on Cancel/Close/Esc, Commit only on Save
+    let settingsSnapshot = null;
+
+    function openSettingsModal() {
+      settingsSnapshot = {
+        lang: state.lang,
+        specPalette: state.specPalette,
+        layoutSize: state.layoutSize,
+        fontSize: state.fontSize,
+        uiScale: state.uiScale,
+        volGuardEnabled: state.volGuardEnabled,
+        host: state.config.host,
+        controlPort: state.config.controlPort,
+        meterPort: state.config.meterPort,
+        webPort: state.config.webPort,
+      };
+      $('set-lang').value = state.lang;
+      $('set-vol-guard').checked = state.volGuardEnabled;
+      $('set-host').value = state.config.host;
+      $('set-control-port').value = state.config.controlPort;
+      $('set-meter-port').value = state.config.meterPort;
+      $('set-web-port').value = state.config.webPort;
+      applyDisplayPrefs({ persist: false });
+      applySpecPalette(state.specPalette, { redraw: false, persist: false });
+      $('settings-modal').classList.remove('hidden');
+    }
+
+    function cancelSettingsModal() {
+      if (settingsSnapshot) {
+        const snap = settingsSnapshot;
+        settingsSnapshot = null;
+        const paletteChanged = state.specPalette !== snap.specPalette;
+        state.layoutSize = snap.layoutSize;
+        state.fontSize = snap.fontSize;
+        state.uiScale = snap.uiScale;
+        state.volGuardEnabled = snap.volGuardEnabled;
+        $('set-vol-guard').checked = snap.volGuardEnabled;
+        $('set-host').value = snap.host;
+        $('set-control-port').value = snap.controlPort;
+        $('set-meter-port').value = snap.meterPort;
+        $('set-web-port').value = snap.webPort;
+        if (state.lang !== snap.lang) {
+          applyLanguage(snap.lang, { persist: false });
+        }
+        applyDisplayPrefs({ persist: false });
+        applySpecPalette(snap.specPalette, { redraw: paletteChanged, persist: false });
+      }
+      $('settings-modal').classList.add('hidden');
+    }
+
     $('set-vol-guard').checked = state.volGuardEnabled;
     $('set-lang').addEventListener('change', (e) => {
-      applyLanguage(e.target.value);
+      applyLanguage(e.target.value, { persist: false });
     });
-    $('btn-settings').addEventListener('click', () => $('settings-modal').classList.remove('hidden'));
-    $('btn-settings-close').addEventListener('click', () => $('settings-modal').classList.add('hidden'));
+    $('set-spec-palette').addEventListener('change', (e) => {
+      applySpecPalette(e.target.value, { redraw: true, persist: false });
+    });
+    $('set-layout-size').addEventListener('change', (e) => {
+      state.layoutSize = e.target.value;
+      applyDisplayPrefs({ persist: false });
+    });
+    $('set-font-size').addEventListener('change', (e) => {
+      state.fontSize = e.target.value;
+      applyDisplayPrefs({ persist: false });
+    });
+    $('set-ui-scale').addEventListener('input', (e) => {
+      state.uiScale = Number(e.target.value) || 100;
+      applyDisplayPrefs({ persist: false });
+    });
+    $('btn-scale-reset').addEventListener('click', () => {
+      state.uiScale = 100;
+      applyDisplayPrefs({ persist: false });
+    });
+
+    let resizeRaf = 0;
+    window.addEventListener('resize', () => {
+      if (state.layoutSize !== 'auto') return;
+      if (resizeRaf) cancelAnimationFrame(resizeRaf);
+      resizeRaf = requestAnimationFrame(() => {
+        resizeRaf = 0;
+        applyDisplayPrefs({ persist: false });
+      });
+    });
+
+    $('btn-settings').addEventListener('click', openSettingsModal);
+    $('btn-settings-close').addEventListener('click', cancelSettingsModal);
+    $('settings-modal').addEventListener('click', (e) => {
+      if (e.target === $('settings-modal')) cancelSettingsModal();
+    });
+
     $('settings-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      applyLanguage($('set-lang').value);
+      // Commit and persist all UI preferences
+      applyLanguage($('set-lang').value, { persist: true });
+      applySpecPalette($('set-spec-palette').value, { redraw: true, persist: true });
+      state.layoutSize = $('set-layout-size').value;
+      state.fontSize = $('set-font-size').value;
+      state.uiScale = Number($('set-ui-scale').value) || 100;
+      applyDisplayPrefs({ persist: true });
       state.volGuardEnabled = $('set-vol-guard').checked;
       localStorage.setItem('hqp_vol_guard', state.volGuardEnabled ? '1' : '0');
 
@@ -1060,6 +1293,20 @@
         meterPort: Number($('set-meter-port').value),
         webPort: Number($('set-web-port').value),
       };
+
+      const connChanged =
+        payload.host !== state.config.host ||
+        payload.controlPort !== Number(state.config.controlPort) ||
+        payload.meterPort !== Number(state.config.meterPort) ||
+        payload.webPort !== Number(state.config.webPort);
+
+      if (!connChanged) {
+        settingsSnapshot = null;
+        $('settings-modal').classList.add('hidden');
+        showToast(tr('toastPrefsSaved'));
+        return;
+      }
+
       try {
         const resp = await fetch('/api/settings', {
           method: 'POST',
@@ -1068,6 +1315,7 @@
         });
         const data = await resp.json();
         if (data.ok) {
+          settingsSnapshot = null;
           $('settings-modal').classList.add('hidden');
           showToast(tr('toastSettingsSaved', data.config.host));
           state.dspLoaded = false;
@@ -1079,6 +1327,11 @@
 
     // Keyboard shortcuts
     window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !$('settings-modal').classList.contains('hidden')) {
+        e.preventDefault();
+        cancelSettingsModal();
+        return;
+      }
       if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
       if (e.key === 'ArrowUp') {
         e.preventDefault();
@@ -1096,6 +1349,8 @@
     });
   }
 
+  applyDisplayPrefs();
+  applySpecPalette(state.specPalette, { redraw: false });
   clearSpectrograms();
   bindEvents();
   applyLanguage(state.lang);

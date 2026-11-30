@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0d1117" />
   <title>HQPlayer Dynamic Web Client</title>
-  <link rel="stylesheet" href="/styles.css?v=9" />
+  <link rel="stylesheet" href="/styles.css?v=10" />
 </head>
 <body>
   <!-- Dynamic Blurred Cover Art Backdrop -->
@@ -345,6 +345,59 @@
           </select>
         </label>
         <label class="dsp-field">
+          <span data-i18n="lblSpecPalette">頻譜色盤 / Spectrogram Palette</span>
+          <select id="set-spec-palette">
+            <option value="white-black">white-black</option>
+            <option value="hsv">hsv</option>
+            <option value="light">light</option>
+            <option value="temp" selected>temp</option>
+            <option value="black-white-red">black-white-red</option>
+            <option value="black-green-red">black-green-red</option>
+            <option value="black-green-white">black-green-white</option>
+            <option value="black-green-yellow">black-green-yellow</option>
+            <option value="black-green-red-yellow">black-green-red-yellow</option>
+            <option value="black-green">black-green</option>
+            <option value="black-white">black-white</option>
+          </select>
+          <div class="palette-preview-wrap">
+            <div id="palette-preview-bar" class="palette-preview-bar"></div>
+            <div class="palette-preview-labels mono">
+              <span data-i18n="lblPaletteLow">低 (-132 dB)</span>
+              <span data-i18n="lblPaletteHigh">高 (-12 dB)</span>
+            </div>
+          </div>
+        </label>
+        <div class="settings-grid-2">
+          <label class="dsp-field">
+            <span data-i18n="lblLayoutSize">桌面版面</span>
+            <select id="set-layout-size">
+              <option value="auto" data-i18n="optAuto">自動（隨視窗）</option>
+              <option value="sm" data-i18n="optSmall">小</option>
+              <option value="md" data-i18n="optMedium">中</option>
+              <option value="lg" data-i18n="optLarge">大</option>
+            </select>
+          </label>
+          <label class="dsp-field">
+            <span data-i18n="lblFontSize">文字大小</span>
+            <select id="set-font-size">
+              <option value="sm" data-i18n="optSmall">小</option>
+              <option value="md" selected data-i18n="optMedium">中</option>
+              <option value="lg" data-i18n="optLarge">大</option>
+            </select>
+          </label>
+        </div>
+        <div class="dsp-field">
+          <div class="scale-header">
+            <span data-i18n="lblUiScale">介面比例</span>
+            <div class="scale-value-wrap">
+              <span id="ui-scale-val" class="mono">100%</span>
+              <button type="button" id="btn-scale-reset" class="chip-btn" data-i18n="btnReset">重設</button>
+            </div>
+          </div>
+          <input type="range" id="set-ui-scale" min="75" max="130" step="5" value="100" />
+        </div>
+        <div class="settings-divider"></div>
+        <label class="dsp-field">
           <span data-i18n="lblHost">HQPlayer 主機 IP / Hostname</span>
           <input type="text" id="set-host" value="127.0.0.1" required />
         </label>
@@ -367,7 +420,7 @@
           <span data-i18n="lblVolGuard">單次調升超過 +6 dB 時跳出防暴衝確認</span>
         </label>
         <div class="modal-actions">
-          <button type="button" id="btn-settings-close" class="btn-secondary" data-i18n="btnClose">關閉</button>
+          <button type="button" id="btn-settings-close" class="btn-secondary" data-i18n="btnCancel">取消</button>
           <button type="submit" class="btn-primary" data-i18n="btnSave">儲存設定</button>
         </div>
       </form>
@@ -377,6 +430,7 @@
   <!-- Toast Notification -->
   <div id="toast" class="toast hidden"></div>
 
-  <script src="/app.js?v=7"></script>
+  <script src="/palettes.js?v=1"></script>
+  <script src="/app.js?v=9"></script>
 </body>
 </html>
