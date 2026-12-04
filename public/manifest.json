@@ -1,0 +1,18 @@
+{
+  "name": "HQPlayer Dynamic Web Client",
+  "short_name": "HQPlayer",
+  "description": "Zero-dependency dynamic web client for HQPlayer Embedded & Desktop with live dual-channel FFT spectrogram, DSP controls, and Android TV support.",
+  "start_url": "/?source=pwa",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#0d1117",
+  "theme_color": "#0d1117",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

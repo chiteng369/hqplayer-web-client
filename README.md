@@ -57,8 +57,16 @@ It connects directly to HQPlayer's native **TCP XML Control API (`4321`)** and *
   - Strictly clamped to HQPlayer's `<VolumeRange/>` (`min` – `max` dBFS)
   - Precision slider, `±1 dB` buttons, rotary scroll/drag dB dial, Mute/Unmute, and keyboard shortcuts
   - Optional **`+6 dB` jump safety confirmation** to prevent accidental loud bursts on touchscreens
-- **Playlist & Locked DSP Quick-Switch**
-  - Live playback queue plus a safety-locked DSP tab (`Mode`, `1x Filter`, `Nx Filter`, `Modulator / Shaper`, `Output Rate`)
+- **Zero-Config LAN Auto-Discovery & Top-Bar Server Switcher**
+  - Defaults to `HQP_HOST=auto`: automatically finds all HQPlayer Embedded & Desktop servers on your LAN (SSDP + TCP `4321` `<GetInfo/>`) and lets you switch servers in one click
+- **Dynamic Fluid-Wave Progress Bar & Album Dominant Color Theme**
+  - 60 FPS HiDPI animated dual-harmonic fluid wave progress bar with interactive drag-to-seek (`POST /api/seek`), custom hollow white-bordered thumb, heavy Gaussian blur cover backdrop, and automatic `--theme-color` extraction from album art
+- **Café TV Wall 3-Mode Display Mode & Universal Android TV Support**
+  - Full-bleed **`Display` / `Mtr` / `Fusion`** showcase layouts (`?display=cover|mtr|fusion`) with digital-signage typography, 2×2 frosted Spec Grid, `UP NEXT` card, and auto-hiding toolbar
+  - Android TV 2D D-Pad remote navigation (`?tv=1`), OLED anti-burn-in pixel shift, and dual-layer Mobile/TV screen Keep-Awake (works over both HTTPS and plain LAN HTTP)
+- **Full Native TCP `4321` DSP Suite & LMS Bridge Playlist Integration**
+  - Controls Modes, `1x`/`Nx` Filters, Shapers, Rates, Inputs, Matrix Profiles, Presets, and Repeat/Shuffle/Adaptive/Invert/Convolution toggles on both Embedded and Desktop
+  - Auto-detects LMS HQPlayer Bridge streams for synchronized transport, thumbnail queue preview, quick filter, and click-to-play track jumping; also supports HQPlayer Desktop >1 MB local playlists with embedded artwork
 - **Adaptive Desktop & Mobile Layouts, Display Scaling & Bilingual UI**
   - Desktop automatically adapts across **Small / Medium / Large** tiers as you resize the window, with Gear Settings controls for **Desktop Layout**, **Text Size** (`Small / Medium / Large`), and **UI Scale** (`75%–130%` + one-click Reset)
   - Mobile (`≤ 780px`) switches to a centered single-column layout with side-by-side stereo `Mtr` meters
@@ -103,12 +111,12 @@ Open `http://<server-ip>:8089/` from any browser on your LAN.
 
 ### 2. Synology DSM (Container Manager)
 
-1. Download `hqplayer-web-client-v1.1.0-docker.zip` from [Releases](https://github.com/chiteng369/hqplayer-web-client/releases).
+1. Download `hqplayer-web-client-v1.2.0-docker.zip` from [Releases](https://github.com/chiteng369/hqplayer-web-client/releases).
 2. In **File Station**, create `/docker/hqplayer-web-client/`, upload the ZIP, and choose **Extract → Extract Here**.
 3. Open **Container Manager → Project → Create**:
    - **Path**: `/docker/hqplayer-web-client`
    - **Source**: Use existing `docker-compose.yml` → Build & Start
-4. Open `http://<NAS-IP>:8089/`, click the gear icon (**⚙**), and enter your HQPlayer IP address.
+4. Open `http://<NAS-IP>:8089/` — HQPlayer servers on your LAN are discovered automatically (`HQP_HOST=auto`), or click the gear icon (**⚙**) to set a manual IP.
 
 ### 3. Local Node.js (Windows / macOS / Linux)
 
@@ -128,7 +136,7 @@ HQP_HOST=192.168.1.100 node server.js
 | :--- | :--- | :--- |
 | `PORT` | `8089` | Web server listen port |
 | `BIND_HOST` | `0.0.0.0` | Network interface bind address |
-| `HQP_HOST` | `127.0.0.1` | HQPlayer Embedded / Desktop IP or hostname (also editable in Web UI) |
+| `HQP_HOST` | `auto` | `auto` for LAN auto-discovery, or a fixed HQPlayer IP / hostname (also editable in Web UI) |
 | `HQP_CONTROL_PORT` | `4321` | HQPlayer XML Control API TCP port |
 | `HQP_METER_PORT` | `4322` | HQPlayer binary meter & FFT stream TCP port |
 | `HQP_WEB_PORT` | `8088` | HQPlayer Embedded HTTP port (cover art & DSP options) |

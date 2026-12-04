@@ -13,8 +13,8 @@ services:
     environment:
       - PORT=${PORT:-8089}
       - BIND_HOST=${BIND_HOST:-0.0.0.0}
-      # Replace 127.0.0.1 with your HQPlayer Embedded / Desktop LAN IP (or change it in Web UI Settings)
-      - HQP_HOST=${HQP_HOST:-127.0.0.1}
+      # Use "auto" to automatically discover HQPlayer on LAN, or specify a fixed IP/hostname
+      - HQP_HOST=${HQP_HOST:-auto}
       - HQP_CONTROL_PORT=${HQP_CONTROL_PORT:-4321}
       - HQP_METER_PORT=${HQP_METER_PORT:-4322}
       - HQP_WEB_PORT=${HQP_WEB_PORT:-8088}

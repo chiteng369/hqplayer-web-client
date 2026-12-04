@@ -34,6 +34,16 @@
       tabPlaylist: '播放清單',
       tabDsp: 'DSP 設定',
       playlistEmpty: '目前沒有曲目',
+      plLocateTooltip: '點擊捲動定位目前播放曲目',
+      plSearchTooltip: '篩選播放清單',
+      plRefreshTooltip: '重新整理播放清單',
+      plSearchPlaceholder: '篩選歌名、演出者、專輯…',
+      plPreviewOnly: '僅供預覽',
+      plClickToPlay: '點擊切歌',
+      plNoMatches: '找不到符合條件的曲目',
+      plSummaryCount: (n, dur) => (dur ? `共 ${n} 首 · ${dur}` : `共 ${n} 首`),
+      plSummaryFiltered: (shown, total) => `顯示 ${shown} / ${total} 首`,
+      toastPlaylistRefreshed: '已重新同步播放清單',
       dspLocked: '已鎖定防誤觸',
       dspUnlocked: '已解鎖（套用將重啟引擎）',
       dspUnlockBtn: '解鎖修改',
@@ -41,8 +51,26 @@
       dspMode: '模式 (Mode)',
       dspFilter1x: '1x 濾波器',
       dspFilterNx: 'Nx 濾波器',
-      dspShaper: '調變器 (Modulator)',
+      dspShaper: '調變器 / Dither',
       dspRate: '輸出取樣率',
+      dspInput: '輸入來源 (Input)',
+      dspMatrix: '矩陣 / 混音設定檔 (Matrix)',
+      dspPreset: '完整設定檔預設集 (Presets)',
+      btnLoadPreset: '載入',
+      optInputPlaylist: '網路 / 播放清單（預設）',
+      optMatrixNone: '停用（預設直通）',
+      optPresetNone: '伺服器無已儲存預設集',
+      tglRepeat: '重複',
+      tglShuffle: '隨機',
+      tglAdaptive: '自適應增益',
+      tglInvert: '反相',
+      tglConvolution: '卷積',
+      repeatOff: 'OFF',
+      repeatAll: 'ALL',
+      repeatTrack: '1',
+      toastPresetLoaded: (p) => `已載入設定預設集：${p}`,
+      toastPresetFail: (e) => `載入預設集失敗：${e}`,
+      toastToggleFail: (e) => `切換失敗：${e}`,
       dspRefresh: '重新讀取',
       dspApply: '套用 DSP',
       btnPrev: '上一首',
@@ -73,8 +101,43 @@
       optMedium: '中',
       optLarge: '大',
       btnReset: '重設',
+      serverPickerTooltip: '點擊切換區網 HQPlayer 伺服器或重新掃描',
+      discoveredServersTitle: '區網探索到的 HQPlayer',
+      btnScanServers: '重新掃描',
+      btnScanningServers: '掃描中…',
+      btnManualSetup: '自訂主機…',
+      lblConnMode: '伺服器連線方式',
+      optConnAuto: '自動發現區網伺服器',
+      optConnManual: '手動自訂主機 IP',
+      lblDiscoveredSelect: '選擇已發現的 HQPlayer',
+      scanningServers: '正在掃描區網…',
+      noServersFound: '區網尚未發現 HQPlayer，可重掃或改用手動自訂',
+      foundServersCount: (n) => `已發現 ${n} 台 HQPlayer 伺服器`,
+      autoSearchingMeta: '正在自動搜尋區網 HQPlayer…',
+      toastServerSwitched: (name, host) => `已切換伺服器：${name} (${host})`,
+      toastScanDone: (n) => (n > 0 ? `掃描完成：找到 ${n} 台 HQPlayer` : '掃描完成：未找到區網 HQPlayer'),
+      toastHostRequired: '手動模式請輸入 HQPlayer 主機 IP 或名稱',
       lblHost: 'HQPlayer 主機 IP / Hostname',
       lblVolGuard: '單次調升超過 +6 dB 時跳出防暴衝確認',
+      displayModeTitle: '純展示大畫面模式（客廳 / TV）',
+      dispModeCover: '展示',
+      dispModeMtr: 'Mtr',
+      dispModeFusion: '融合',
+      dispNowPlaying: 'NOW PLAYING',
+      dispPaused: 'PAUSED',
+      dispStandby: 'STANDBY',
+      dispUpNext: '接下來 · UP NEXT',
+      btnExitDisplay: '退出 (Esc)',
+      lblTvMode: 'TV 遙控器模式 (Android TV / D-Pad)',
+      optTvAuto: '自動偵測',
+      optTvOn: '開啟 (TV 遙控器導覽)',
+      optTvOff: '關閉',
+      lblKeepAwake: '預覽時保持螢幕常亮（防手機／TV 熄屏）',
+      lblOledShift: 'TV 模式啟用 OLED 輕微防烙印像素位移',
+      wlNative: '常亮中 (原生)',
+      wlVideo: '常亮中 (HTTP)',
+      wlArmed: '輕觸後啟用',
+      wlOff: '已關閉',
       btnClose: '關閉',
       btnSave: '儲存設定',
       statePlaying: '播放中',
@@ -125,6 +188,16 @@
       tabPlaylist: 'Playlist',
       tabDsp: 'DSP',
       playlistEmpty: 'No tracks in queue',
+      plLocateTooltip: 'Scroll to currently playing track',
+      plSearchTooltip: 'Filter playlist',
+      plRefreshTooltip: 'Refresh playlist',
+      plSearchPlaceholder: 'Filter title, artist, album…',
+      plPreviewOnly: 'Preview Only',
+      plClickToPlay: 'Click to play',
+      plNoMatches: 'No matching tracks',
+      plSummaryCount: (n, dur) => (dur ? `${n} track${n === 1 ? '' : 's'} · ${dur}` : `${n} track${n === 1 ? '' : 's'}`),
+      plSummaryFiltered: (shown, total) => `Showing ${shown} of ${total}`,
+      toastPlaylistRefreshed: 'Playlist synced',
       dspLocked: 'Locked (safe mode)',
       dspUnlocked: 'Unlocked (applying restarts engine)',
       dspUnlockBtn: 'Unlock',
@@ -132,8 +205,26 @@
       dspMode: 'Mode',
       dspFilter1x: '1x Filter',
       dspFilterNx: 'Nx Filter',
-      dspShaper: 'Modulator / Shaper',
+      dspShaper: 'Shaper / Dither',
       dspRate: 'Output Rate',
+      dspInput: 'Input Source',
+      dspMatrix: 'Matrix / Upmixing Profile',
+      dspPreset: 'Configuration Presets',
+      btnLoadPreset: 'Load',
+      optInputPlaylist: 'Network / Playlist (Default)',
+      optMatrixNone: 'Disabled (Direct)',
+      optPresetNone: 'No saved presets on server',
+      tglRepeat: 'Repeat',
+      tglShuffle: 'Shuffle',
+      tglAdaptive: 'Adaptive',
+      tglInvert: 'Invert',
+      tglConvolution: 'Convolution',
+      repeatOff: 'OFF',
+      repeatAll: 'ALL',
+      repeatTrack: '1',
+      toastPresetLoaded: (p) => `Loaded preset: ${p}`,
+      toastPresetFail: (e) => `Failed to load preset: ${e}`,
+      toastToggleFail: (e) => `Toggle failed: ${e}`,
       dspRefresh: 'Refresh',
       dspApply: 'Apply DSP',
       btnPrev: 'Previous',
@@ -164,8 +255,43 @@
       optMedium: 'Medium',
       optLarge: 'Large',
       btnReset: 'Reset',
+      serverPickerTooltip: 'Click to switch LAN HQPlayer server or rescan',
+      discoveredServersTitle: 'Discovered LAN HQPlayer Servers',
+      btnScanServers: 'Rescan',
+      btnScanningServers: 'Scanning…',
+      btnManualSetup: 'Custom Host…',
+      lblConnMode: 'Server Connection Mode',
+      optConnAuto: 'Auto-Discover LAN Servers',
+      optConnManual: 'Manual Custom Host / IP',
+      lblDiscoveredSelect: 'Select Discovered HQPlayer',
+      scanningServers: 'Scanning local network…',
+      noServersFound: 'No HQPlayer servers found on LAN — rescan or switch to Manual',
+      foundServersCount: (n) => `Found ${n} HQPlayer server${n === 1 ? '' : 's'}`,
+      autoSearchingMeta: 'Auto-discovering HQPlayer on LAN…',
+      toastServerSwitched: (name, host) => `Switched server: ${name} (${host})`,
+      toastScanDone: (n) => (n > 0 ? `Scan complete: ${n} server${n === 1 ? '' : 's'} found` : 'Scan complete: no HQPlayer found'),
+      toastHostRequired: 'Please enter a valid HQPlayer host IP or hostname',
       lblHost: 'HQPlayer Host IP / Hostname',
       lblVolGuard: 'Confirm single volume jumps above +6 dB',
+      displayModeTitle: 'Living-Room Display Mode (TV / Fullscreen)',
+      dispModeCover: 'Display',
+      dispModeMtr: 'Mtr',
+      dispModeFusion: 'Fusion',
+      dispNowPlaying: 'NOW PLAYING',
+      dispPaused: 'PAUSED',
+      dispStandby: 'STANDBY',
+      dispUpNext: 'UP NEXT',
+      btnExitDisplay: 'Exit (Esc)',
+      lblTvMode: 'TV Remote Mode (Android TV / D-Pad)',
+      optTvAuto: 'Auto-Detect',
+      optTvOn: 'On (TV D-Pad Navigation)',
+      optTvOff: 'Off',
+      lblKeepAwake: 'Keep screen awake while viewing (Mobile / TV)',
+      lblOledShift: 'Enable subtle OLED anti-burn-in pixel shift in TV mode',
+      wlNative: 'Awake (Native)',
+      wlVideo: 'Awake (HTTP)',
+      wlArmed: 'Armed (Tap)',
+      wlOff: 'Off',
       btnClose: 'Close',
       btnSave: 'Save',
       statePlaying: 'Playing',
@@ -213,12 +339,25 @@
     layoutSize: loadStoredChoice('hqp_layout_size', ['auto', 'sm', 'md', 'lg'], 'auto'),
     fontSize: loadStoredChoice('hqp_font_size', ['sm', 'md', 'lg'], 'md'),
     uiScale: loadStoredUiScale(),
+    tvPref: loadStoredChoice('hqp_tv_mode', ['auto', 'on', 'off'], 'auto'),
+    tvActive: false,
+    displayMode: false,
+    displayStyle: loadStoredChoice('hqp_display_style', ['cover', 'mtr', 'fusion'], 'fusion'),
+    keepAwake: localStorage.getItem('hqp_keep_awake') !== '0',
+    oledShift: localStorage.getItem('hqp_oled_shift') !== '0',
     connected: false,
-    config: { host: '127.0.0.1', controlPort: 4321, meterPort: 4322, webPort: 8088 },
+    config: { mode: 'auto', host: '', controlPort: 4321, meterPort: 4322, webPort: 8088 },
+    servers: [],
+    scanningServers: false,
     info: null,
     status: null,
     volumeRange: { enabled: true, min: -60, max: -6 },
     playlist: [],
+    hqplayerPlaylist: [],
+    playlistMeta: { source: 'hqplayer', playerName: '', lmsOrigin: '', activeIndex: -1, totalTracks: 0, offset: 0 },
+    playlistFilter: '',
+    lastAutoScrolledKey: '',
+    isHoveringPlaylist: false,
     showRemaining: false,
     mtrActive: false,
     volGuardEnabled: localStorage.getItem('hqp_vol_guard') !== '0',
@@ -228,12 +367,31 @@
     pendingVolumeTimer: null,
     lastUserVolTs: 0,
     lastCoverKey: '',
+    coverLoadSeq: 0,
+    transportBusy: false,
     activeBackdrop: 'a',
     dspUnlocked: false,
     dspLoaded: false,
+    dspCaps: null,
+    engineState: {
+      repeat: 0,
+      random: false,
+      adaptive: false,
+      invert: false,
+      convolution: false,
+    },
     pendingJumpTarget: null,
     nyquist: 22050,
     lastAxisNyquist: 0,
+    themeRgb: [82, 210, 115],
+    themeRgbTarget: [82, 210, 115],
+    progressPct: 0,
+    isDraggingProgress: false,
+    dragProgressPct: 0,
+    lastSeekTs: 0,
+    wavePhase: 0,
+    waveAmp: 0,
+    lastWaveTs: 0,
     channels: [
       { maxPeak: -120, peak: -120, rms: -120, maxRms: -120, dispPeak: -120, dispRms: -120 },
       { maxPeak: -120, peak: -120, rms: -120, maxRms: -120, dispPeak: -120, dispRms: -120 },
@@ -241,6 +399,217 @@
   };
 
   let activeLut = PALETTES.buildPaletteLut(state.specPalette);
+
+  // --- Keep-Awake (Mobile + TV) & Universal Android TV Mode ---
+  const wakeLockCtrl = window.HQP_WAKELOCK
+    ? window.HQP_WAKELOCK.createWakeLockController()
+    : { enable() {}, disable() {}, getStatus: () => 'off', onStatusChange: () => () => {} };
+
+  let oledShiftTimer = null;
+  let oledShiftStep = 0;
+  const OLED_OFFSETS = [
+    [0, 0],
+    [2, 1],
+    [3, -2],
+    [-2, -2],
+    [-3, 2],
+    [1, 3],
+  ];
+
+  function updateWakeLockBadge(mode) {
+    const pill = $('wakelock-status-pill');
+    if (!pill) return;
+    const map = {
+      native: tr('wlNative'),
+      video: tr('wlVideo'),
+      armed: tr('wlArmed'),
+      off: tr('wlOff'),
+    };
+    pill.textContent = map[mode] || tr('wlOff');
+    pill.classList.toggle('active', mode === 'native' || mode === 'video');
+  }
+
+  wakeLockCtrl.onStatusChange((mode) => updateWakeLockBadge(mode));
+
+  function updateOledShiftTimer() {
+    const shouldRun = state.tvActive && state.oledShift;
+    document.documentElement.dataset.oledShift = shouldRun ? '1' : '0';
+    if (!shouldRun) {
+      if (oledShiftTimer) {
+        clearInterval(oledShiftTimer);
+        oledShiftTimer = null;
+      }
+      document.documentElement.style.setProperty('--oled-x', '0px');
+      document.documentElement.style.setProperty('--oled-y', '0px');
+      return;
+    }
+    if (!oledShiftTimer) {
+      oledShiftTimer = setInterval(() => {
+        oledShiftStep = (oledShiftStep + 1) % OLED_OFFSETS.length;
+        const [ox, oy] = OLED_OFFSETS[oledShiftStep];
+        document.documentElement.style.setProperty('--oled-x', `${ox}px`);
+        document.documentElement.style.setProperty('--oled-y', `${oy}px`);
+      }, 90000);
+    }
+  }
+
+  function isMtrVisible() {
+    return state.displayMode
+      ? state.displayStyle === 'mtr' || state.displayStyle === 'fusion'
+      : state.mtrActive;
+  }
+
+  function syncCenterViews() {
+    if (state.displayMode) {
+      const showCover = state.displayStyle === 'cover' || state.displayStyle === 'fusion';
+      const showMtr = state.displayStyle === 'mtr' || state.displayStyle === 'fusion';
+      $('cover-view').classList.toggle('hidden', !showCover);
+      $('mtr-view').classList.toggle('hidden', !showMtr);
+    } else {
+      $('cover-view').classList.toggle('hidden', state.mtrActive);
+      $('mtr-view').classList.toggle('hidden', !state.mtrActive);
+      $('mini-cover-wrap').classList.toggle('hidden', !state.mtrActive);
+    }
+    if (isMtrVisible()) {
+      renderSpecAxis(state.nyquist);
+      redrawAllSpectrograms();
+      drawVerticalMeter('vmeter-ch0', state.channels[0]);
+      drawVerticalMeter('vmeter-ch1', state.channels[1]);
+    }
+  }
+
+  function setDisplayStyle(style, { persist = true } = {}) {
+    const valid = ['cover', 'mtr', 'fusion'].includes(style) ? style : 'fusion';
+    state.displayStyle = valid;
+    document.documentElement.dataset.displayStyle = valid;
+    if (persist) {
+      localStorage.setItem('hqp_display_style', valid);
+    }
+    document.querySelectorAll('.disp-mode-btn[data-display-style]').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.displayStyle === valid);
+    });
+    if (state.displayMode) {
+      syncCenterViews();
+    }
+  }
+
+  let displayIdleTimer = null;
+  let isHoveringDisplayToolbar = false;
+
+  function updateDisplayClock() {
+    const el = $('disp-clock');
+    if (!el) return;
+    const now = new Date();
+    el.textContent = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  }
+
+  function armDisplayIdleTimer() {
+    clearTimeout(displayIdleTimer);
+    if (!state.displayMode) {
+      document.documentElement.dataset.displayIdle = '0';
+      return;
+    }
+    document.documentElement.dataset.displayIdle = '0';
+    displayIdleTimer = setTimeout(() => {
+      if (state.displayMode && !isHoveringDisplayToolbar) {
+        // Blur any previously clicked toolbar button so :focus-within never pins the toolbar open
+        const tb = $('display-toolbar');
+        if (tb && tb.contains(document.activeElement)) {
+          document.activeElement.blur();
+        }
+        document.documentElement.dataset.displayIdle = '1';
+      }
+    }, 3500);
+  }
+
+  function renderDisplayUpNext() {
+    const box = $('display-upnext');
+    if (!box) return;
+    const meta = state.playlistMeta;
+    const items = state.playlist || [];
+    let nextItem = null;
+    if (meta && meta.source === 'lms' && meta.activeIndex >= 0) {
+      nextItem = items.find((it) => it.index === meta.activeIndex + 1) || null;
+    } else if (state.status && items.length > 1) {
+      const curIdx = state.status.track || 1;
+      nextItem = items.find((it) => it.index === curIdx + 1) || null;
+    }
+    if (!nextItem) {
+      box.classList.add('hidden');
+      return;
+    }
+    $('disp-upnext-title').textContent = nextItem.song || '—';
+    $('disp-upnext-artist').textContent = [nextItem.artist, nextItem.album].filter(Boolean).join(' · ');
+    const thumbEl = $('disp-upnext-thumb');
+    if (thumbEl) {
+      if (meta?.source === 'lms' && nextItem.thumbPath && meta.lmsOrigin) {
+        thumbEl.src = `/api/thumb?origin=${encodeURIComponent(meta.lmsOrigin)}&p=${encodeURIComponent(nextItem.thumbPath)}`;
+        thumbEl.classList.remove('hidden');
+        thumbEl.onerror = () => thumbEl.classList.add('hidden');
+      } else {
+        thumbEl.classList.add('hidden');
+      }
+    }
+    box.classList.remove('hidden');
+  }
+
+  function setDisplayMode(active, styleOverride = null) {
+    if (styleOverride && ['cover', 'mtr', 'fusion'].includes(styleOverride)) {
+      setDisplayStyle(styleOverride, { persist: true });
+    }
+    state.displayMode = !!active;
+    document.documentElement.dataset.displayMode = state.displayMode ? '1' : '0';
+    document.documentElement.dataset.displayStyle = state.displayStyle;
+    if ($('display-toolbar')) {
+      $('display-toolbar').classList.toggle('hidden', !state.displayMode);
+    }
+    if ($('btn-display-mode')) {
+      $('btn-display-mode').classList.toggle('is-active', state.displayMode);
+    }
+    document.querySelectorAll('.disp-mode-btn[data-display-style]').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.displayStyle === state.displayStyle);
+    });
+    updateDisplayClock();
+    armDisplayIdleTimer();
+    if (state.status) renderStatus(state.status);
+    renderDisplayUpNext();
+    syncCenterViews();
+    if (state.tvActive && state.displayMode) {
+      const activeBtn = document.querySelector(`.disp-mode-btn[data-display-style="${state.displayStyle}"]`);
+      if (activeBtn) setTimeout(() => activeBtn.focus(), 40);
+    }
+  }
+
+  let tvNavCtrl = null;
+
+  function applyTvAndAwakePrefs({ persist = true } = {}) {
+    state.tvActive = window.HQP_TV_NAV
+      ? window.HQP_TV_NAV.detectTvEnvironment({
+          search: window.location.search,
+          userAgent: navigator.userAgent,
+          storedPref: state.tvPref,
+        })
+      : false;
+
+    if (tvNavCtrl) tvNavCtrl.setActive(state.tvActive);
+    if (state.keepAwake) {
+      wakeLockCtrl.enable();
+    } else {
+      wakeLockCtrl.disable();
+    }
+    updateWakeLockBadge(wakeLockCtrl.getStatus());
+    updateOledShiftTimer();
+
+    if (persist) {
+      localStorage.setItem('hqp_tv_mode', state.tvPref);
+      localStorage.setItem('hqp_keep_awake', state.keepAwake ? '1' : '0');
+      localStorage.setItem('hqp_oled_shift', state.oledShift ? '1' : '0');
+    }
+
+    if ($('set-tv-mode')) $('set-tv-mode').value = state.tvPref;
+    if ($('set-keep-awake')) $('set-keep-awake').checked = state.keepAwake;
+    if ($('set-oled-shift')) $('set-oled-shift').checked = state.oledShift;
+  }
 
   function computeAutoDesktopTier() {
     const w = window.innerWidth;
@@ -314,15 +683,177 @@
     } else {
       $('state-badge').textContent = tr('stateStopped');
     }
-    if (state.playlist.length === 0) {
-      renderPlaylist([]);
+    if ($('playlist-filter-input')) {
+      $('playlist-filter-input').placeholder = tr('plSearchPlaceholder');
     }
+    renderPlaylist({ ...state.playlistMeta, items: state.playlist, hqplayerItems: state.hqplayerPlaylist });
     if (state.connected && state.info) {
       $('top-server-meta').textContent = `${state.info.product} ${state.info.engine} · ${state.info.host}`;
     } else if (!state.connected) {
-      $('top-server-meta').textContent = state.info
+      $('top-server-meta').textContent = state.config.host
         ? tr('reconnectingHost', state.config.host, state.config.controlPort)
-        : tr('connecting');
+        : state.config.mode === 'auto'
+          ? tr('autoSearchingMeta')
+          : tr('connecting');
+    }
+    renderDiscoveredServers();
+    renderEngineState(state.engineState);
+    if (state.dspCaps) populateDspOptions(state.dspCaps);
+    updateWakeLockBadge(wakeLockCtrl.getStatus());
+  }
+
+  // --- Auto-Discovery & Server Switcher UI ---
+  function syncConnModeUI(mode) {
+    const isAuto = mode === 'auto';
+    if ($('set-conn-mode')) $('set-conn-mode').value = isAuto ? 'auto' : 'manual';
+    if ($('auto-discover-box')) $('auto-discover-box').classList.toggle('hidden', !isAuto);
+    if ($('manual-host-box')) $('manual-host-box').classList.toggle('hidden', isAuto);
+    if ($('set-host')) $('set-host').required = !isAuto;
+  }
+
+  function renderDiscoveredServers() {
+    const modeTag = $('dropdown-mode-tag');
+    if (modeTag) {
+      const isManual = state.config.mode === 'manual';
+      modeTag.textContent = isManual ? 'MANUAL' : 'AUTO';
+      modeTag.classList.toggle('manual', isManual);
+    }
+
+    const scanBtnText = state.scanningServers ? tr('btnScanningServers') : tr('btnScanServers');
+    for (const id of ['btn-dropdown-scan', 'btn-scan-servers']) {
+      const btn = $(id);
+      if (btn) {
+        btn.disabled = state.scanningServers;
+        btn.textContent = scanBtnText;
+      }
+    }
+
+    // 1. Top-bar quick switcher dropdown
+    const listEl = $('server-dropdown-list');
+    if (listEl) {
+      listEl.innerHTML = '';
+      if (state.scanningServers && state.servers.length === 0) {
+        const div = document.createElement('div');
+        div.className = 'server-empty';
+        div.textContent = tr('scanningServers');
+        listEl.appendChild(div);
+      } else if (state.servers.length === 0) {
+        const div = document.createElement('div');
+        div.className = 'server-empty';
+        div.textContent = tr('noServersFound');
+        listEl.appendChild(div);
+      } else {
+        for (const srv of state.servers) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const isActive = srv.host === state.config.host && Number(srv.controlPort) === Number(state.config.controlPort);
+          btn.className = `server-opt${isActive ? ' active' : ''}`;
+          const mainSpan = document.createElement('span');
+          mainSpan.className = 'server-opt-main';
+          const nameSpan = document.createElement('span');
+          nameSpan.className = 'server-opt-name';
+          nameSpan.textContent = srv.name || 'HQPlayer';
+          const subSpan = document.createElement('span');
+          subSpan.className = 'server-opt-sub';
+          subSpan.textContent = [srv.product, srv.engine].filter(Boolean).join(' ') || 'HQPlayer';
+          mainSpan.appendChild(nameSpan);
+          mainSpan.appendChild(subSpan);
+          const ipSpan = document.createElement('span');
+          ipSpan.className = 'server-opt-ip';
+          ipSpan.textContent = `${srv.host}:${srv.controlPort}`;
+          btn.appendChild(mainSpan);
+          btn.appendChild(ipSpan);
+          btn.addEventListener('click', () => {
+            closeServerDropdown();
+            switchServerNow(srv);
+          });
+          listEl.appendChild(btn);
+        }
+      }
+    }
+
+    // 2. Settings modal auto-discovered select
+    const sel = $('set-discovered-host');
+    const hint = $('discover-status-hint');
+    if (sel) {
+      const prevVal = sel.value || state.config.host;
+      sel.innerHTML = '';
+      if (state.servers.length === 0) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = state.scanningServers ? tr('scanningServers') : tr('noServersFound');
+        sel.appendChild(opt);
+      } else {
+        for (const srv of state.servers) {
+          const opt = document.createElement('option');
+          opt.value = srv.host;
+          opt.dataset.controlPort = String(srv.controlPort || 4321);
+          opt.dataset.meterPort = String(srv.meterPort || 4322);
+          opt.dataset.webPort = String(srv.webPort || 8088);
+          opt.textContent = `${srv.name || 'HQPlayer'} — ${srv.host}:${srv.controlPort}${srv.engine ? ` (v${srv.engine})` : ''}`;
+          sel.appendChild(opt);
+        }
+        if (state.servers.some((s) => s.host === prevVal)) {
+          sel.value = prevVal;
+        } else if (state.servers[0]) {
+          sel.value = state.servers[0].host;
+        }
+      }
+    }
+    if (hint) {
+      hint.textContent = state.scanningServers
+        ? tr('scanningServers')
+        : state.servers.length > 0
+          ? tr('foundServersCount', state.servers.length)
+          : tr('noServersFound');
+    }
+  }
+
+  function closeServerDropdown() {
+    if ($('server-dropdown')) $('server-dropdown').classList.add('hidden');
+    if ($('btn-server-picker')) $('btn-server-picker').setAttribute('aria-expanded', 'false');
+  }
+
+  async function triggerServerScan({ silent = false } = {}) {
+    state.scanningServers = true;
+    renderDiscoveredServers();
+    try {
+      const resp = await fetch('/api/discover?refresh=1');
+      const data = await resp.json();
+      if (data.ok) {
+        state.servers = Array.isArray(data.servers) ? data.servers : [];
+        if (!silent) showToast(tr('toastScanDone', state.servers.length));
+      }
+    } catch {
+      if (!silent) showToast(tr('toastBackendErr'));
+    } finally {
+      state.scanningServers = false;
+      renderDiscoveredServers();
+    }
+  }
+
+  async function switchServerNow(srv) {
+    try {
+      const resp = await fetch('/api/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          mode: 'auto',
+          host: srv.host,
+          controlPort: srv.controlPort || 4321,
+          meterPort: srv.meterPort || 4322,
+          webPort: srv.webPort || 8088,
+        }),
+      });
+      const data = await resp.json();
+      if (data.ok) {
+        state.config = data.config;
+        state.dspLoaded = false;
+        renderDiscoveredServers();
+        showToast(tr('toastServerSwitched', srv.name || 'HQPlayer', srv.host));
+      }
+    } catch {
+      showToast(tr('toastSettingsErr'));
     }
   }
 
@@ -604,44 +1135,466 @@
     }
   }
 
+  function recordSpectrogramHistoryOnly(canvasId, specBytes) {
+    const canvas = $(canvasId);
+    if (!canvas || !specBytes || specBytes.length === 0) return;
+    const hist = getSpecHistory(canvasId, canvas.width);
+    hist.cols[hist.head] = specBytes;
+    hist.head = (hist.head + 1) % canvas.width;
+    if (hist.count < canvas.width) hist.count++;
+  }
+
   function setMtrMode(active) {
     state.mtrActive = !!active;
     $('meter-toggle').checked = state.mtrActive;
-    $('cover-view').classList.toggle('hidden', state.mtrActive);
-    $('mtr-view').classList.toggle('hidden', !state.mtrActive);
-    $('mini-cover-wrap').classList.toggle('hidden', !state.mtrActive);
     localStorage.setItem('hqp_mtr_active', state.mtrActive ? '1' : '0');
-    if (state.mtrActive) {
-      renderSpecAxis(state.nyquist);
-      drawVerticalMeter('vmeter-ch0', state.channels[0]);
-      drawVerticalMeter('vmeter-ch1', state.channels[1]);
+    syncCenterViews();
+  }
+
+  // --- Dynamic Album Theme Color Extraction & Fluid Wave Progress Bar ---
+  const DEFAULT_THEME_RGB = [82, 210, 115];
+  let colorSampleCanvas = null;
+  let colorSampleCtx = null;
+
+  function rgbToHsl(r, g, b) {
+    const rn = r / 255;
+    const gn = g / 255;
+    const bn = b / 255;
+    const max = Math.max(rn, gn, bn);
+    const min = Math.min(rn, gn, bn);
+    const l = (max + min) / 2;
+    let h = 0;
+    let s = 0;
+    if (max !== min) {
+      const d = max - min;
+      s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      if (max === rn) h = ((gn - bn) / d + (gn < bn ? 6 : 0)) / 6;
+      else if (max === gn) h = ((bn - rn) / d + 2) / 6;
+      else h = ((rn - gn) / d + 4) / 6;
+    }
+    return [h, s, l];
+  }
+
+  function hslToRgb(h, s, l) {
+    if (s === 0) {
+      const v = Math.round(l * 255);
+      return [v, v, v];
+    }
+    const hue2rgb = (p, q, t) => {
+      let tt = t;
+      if (tt < 0) tt += 1;
+      if (tt > 1) tt -= 1;
+      if (tt < 1 / 6) return p + (q - p) * 6 * tt;
+      if (tt < 1 / 2) return q;
+      if (tt < 2 / 3) return p + (q - p) * (2 / 3 - tt) * 6;
+      return p;
+    };
+    const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+    const p = 2 * l - q;
+    return [
+      Math.round(hue2rgb(p, q, h + 1 / 3) * 255),
+      Math.round(hue2rgb(p, q, h) * 255),
+      Math.round(hue2rgb(p, q, h - 1 / 3) * 255),
+    ];
+  }
+
+  function extractDominantColor(img) {
+    try {
+      if (!img || !img.naturalWidth || !img.naturalHeight) return DEFAULT_THEME_RGB.slice();
+      if (!colorSampleCanvas) {
+        colorSampleCanvas = document.createElement('canvas');
+        colorSampleCanvas.width = 32;
+        colorSampleCanvas.height = 32;
+        colorSampleCtx = colorSampleCanvas.getContext('2d', { willReadFrequently: true });
+      }
+      colorSampleCtx.clearRect(0, 0, 32, 32);
+      colorSampleCtx.drawImage(img, 0, 0, 32, 32);
+      const { data } = colorSampleCtx.getImageData(0, 0, 32, 32);
+
+      const buckets = new Map();
+      for (let i = 0; i < data.length; i += 4) {
+        const r = data[i];
+        const g = data[i + 1];
+        const b = data[i + 2];
+        const a = data[i + 3];
+        if (a < 180) continue;
+        const max = Math.max(r, g, b);
+        const min = Math.min(r, g, b);
+        if (max < 26 || min > 240) continue; // ignore near-black / near-white borders
+        const key = ((r >> 4) << 8) | ((g >> 4) << 4) | (b >> 4);
+        let bucket = buckets.get(key);
+        if (!bucket) {
+          bucket = { r: 0, g: 0, b: 0, count: 0 };
+          buckets.set(key, bucket);
+        }
+        bucket.r += r;
+        bucket.g += g;
+        bucket.b += b;
+        bucket.count += 1;
+      }
+
+      if (buckets.size === 0) return DEFAULT_THEME_RGB.slice();
+
+      let best = null;
+      let bestScore = -1;
+      for (const bucket of buckets.values()) {
+        const avgR = bucket.r / bucket.count;
+        const avgG = bucket.g / bucket.count;
+        const avgB = bucket.b / bucket.count;
+        const [, sat, light] = rgbToHsl(avgR, avgG, avgB);
+        // Favor saturated, mid-luminance album tones over muddy dark gray or washed-out highlights
+        const satWeight = 0.25 + Math.pow(sat, 1.55) * 2.4;
+        const lightWeight = Math.max(0.18, 1 - Math.abs(light - 0.52) * 0.9);
+        const score = bucket.count * satWeight * lightWeight;
+        if (score > bestScore) {
+          bestScore = score;
+          best = [avgR, avgG, avgB];
+        }
+      }
+
+      if (!best) return DEFAULT_THEME_RGB.slice();
+      const [h, s, l] = rgbToHsl(best[0], best[1], best[2]);
+      if (s < 0.08) return DEFAULT_THEME_RGB.slice(); // pure monochrome cover -> crisp default accent
+      // Clamp into a vibrant, legible luminance band over dark blurred backdrops
+      const adjS = Math.max(0.50, Math.min(0.88, s * 1.12));
+      const adjL = Math.max(0.55, Math.min(0.70, l));
+      return hslToRgb(h, adjS, adjL);
+    } catch {
+      return DEFAULT_THEME_RGB.slice();
     }
   }
 
+  function applyThemeColor(rgb) {
+    const [r, g, b] = Array.isArray(rgb) && rgb.length === 3
+      ? rgb.map((v) => Math.max(0, Math.min(255, Math.round(v))))
+      : DEFAULT_THEME_RGB;
+    const hex = `#${[r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+    const rootStyle = document.documentElement.style;
+    rootStyle.setProperty('--theme-color', hex);
+    rootStyle.setProperty('--theme-rgb', `${r}, ${g}, ${b}`);
+    rootStyle.setProperty('--theme-glow', `rgba(${r}, ${g}, ${b}, 0.62)`);
+    rootStyle.setProperty('--theme-soft', `rgba(${r}, ${g}, ${b}, 0.24)`);
+    state.themeRgbTarget = [r, g, b];
+  }
+
+  function drawWaveProgressBar(canvasId, pct, ampFactor, phase, isDisplay) {
+    const canvas = $(canvasId);
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width < 8 || rect.height < 4) return;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const targetW = Math.round(rect.width * dpr);
+    const targetH = Math.round(rect.height * dpr);
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
+    }
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const W = rect.width;
+    const H = rect.height;
+    const midY = H / 2;
+    const clampedPct = Math.max(0, Math.min(100, pct));
+    const thumbX = (clampedPct / 100) * W;
+
+    ctx.clearRect(0, 0, W, H);
+
+    const [r, g, b] = state.themeRgb.map((v) => Math.round(v));
+    const baseLineW = isDisplay ? 4.0 : 3.2;
+
+    // 1. Unplayed right track (thumbX -> W)
+    if (thumbX < W - 1) {
+      ctx.beginPath();
+      ctx.moveTo(Math.max(0, thumbX), midY);
+      ctx.lineTo(W, midY);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+      ctx.lineWidth = baseLineW;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+    }
+
+    // 2. Played left fluid/wave track (0 -> thumbX)
+    if (thumbX > 1.5) {
+      // Adapt wavelength & amplitude smoothly so wide desktop bars look as lush and liquid as mobile
+      const wavelength = isDisplay
+        ? Math.max(46, Math.min(68, W * 0.085))
+        : Math.max(36, Math.min(66, W * 0.048));
+      const freq1 = (Math.PI * 2) / wavelength;
+      const freq2 = freq1 * 1.92;
+      const maxAmp = (isDisplay ? Math.min(9.5, H * 0.30) : Math.min(7.8, Math.max(5.4, H * 0.28))) * ampFactor;
+      const step = 2;
+      const pts = [];
+      const counterPts = [];
+
+      for (let x = 0; x <= thumbX; x += step) {
+        const px = Math.min(x, thumbX);
+        const envLeft = Math.min(1, px / 20);
+        const envRight = Math.min(1, (thumbX - px) / 16);
+        const env = envLeft * envRight;
+        const primary = Math.sin(px * freq1 - phase) + 0.30 * Math.sin(px * freq2 + phase * 0.65);
+        const secondary = Math.sin(px * (freq1 * 1.16) - phase * 1.35 + 2.15);
+        pts.push([px, midY + primary * maxAmp * env * 0.88]);
+        counterPts.push([px, midY + secondary * maxAmp * env * 0.68]);
+        if (px === thumbX) break;
+      }
+      if (pts.length === 0 || pts[pts.length - 1][0] < thumbX) {
+        pts.push([thumbX, midY]);
+        counterPts.push([thumbX, midY]);
+      }
+
+      // Layer A: Translucent fluid ribbon between primary and counter-harmonic waves
+      if (ampFactor > 0.04 && pts.length > 2) {
+        ctx.beginPath();
+        ctx.moveTo(pts[0][0], pts[0][1]);
+        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+        for (let i = counterPts.length - 1; i >= 0; i--) ctx.lineTo(counterPts[i][0], counterPts[i][1]);
+        ctx.closePath();
+        const ribbonGrad = ctx.createLinearGradient(0, 0, thumbX, 0);
+        ribbonGrad.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0.16)`);
+        ribbonGrad.addColorStop(0.65, `rgba(${r}, ${g}, ${b}, 0.32)`);
+        ribbonGrad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0.44)`);
+        ctx.fillStyle = ribbonGrad;
+        ctx.fill();
+      }
+
+      // Layer B: Soft luminous theme halo along played wave
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+      ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, 0.36)`;
+      ctx.lineWidth = isDisplay ? 10.5 : 8.8;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+
+      // Layer C: Main fluid wave stroke in dominant --theme-color
+      const waveGrad = ctx.createLinearGradient(0, 0, thumbX, 0);
+      waveGrad.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0.82)`);
+      waveGrad.addColorStop(0.75, `rgb(${r}, ${g}, ${b})`);
+      waveGrad.addColorStop(1, `rgb(${Math.min(255, r + 32)}, ${Math.min(255, g + 32)}, ${Math.min(255, b + 32)})`);
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+      ctx.strokeStyle = waveGrad;
+      ctx.lineWidth = isDisplay ? 4.2 : 3.6;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+
+      // Layer D: Subtle liquid specular highlight along upper crest
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], pts[0][1] - 0.9);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1] - 0.9);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.44)';
+      ctx.lineWidth = 1.15;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+    }
+  }
+
+  function updateWaveAnimations(nowTs) {
+    const dt = state.lastWaveTs ? Math.min(0.05, Math.max(0.001, (nowTs - state.lastWaveTs) / 1000)) : 0.016;
+    state.lastWaveTs = nowTs;
+
+    // Smoothly cross-fade Canvas wave color when track cover changes
+    for (let i = 0; i < 3; i++) {
+      state.themeRgb[i] += (state.themeRgbTarget[i] - state.themeRgb[i]) * Math.min(1, dt * 6);
+    }
+
+    const isPlaying = state.status?.state === 2;
+    const isPaused = state.status?.state === 1;
+    const targetAmp = state.isDraggingProgress ? 1.15 : isPlaying ? 1.0 : isPaused ? 0.14 : 0.0;
+    state.waveAmp += (targetAmp - state.waveAmp) * Math.min(1, dt * 5.5);
+
+    const speed = state.isDraggingProgress ? 5.6 : isPlaying ? 3.8 : isPaused ? 0.8 : 0.0;
+    state.wavePhase = (state.wavePhase + dt * speed) % (Math.PI * 200);
+
+    const pct = state.isDraggingProgress ? state.dragProgressPct : state.progressPct;
+    if (!state.displayMode) {
+      drawWaveProgressBar('prog-wave-canvas', pct, state.waveAmp, state.wavePhase, false);
+    } else if (state.displayStyle !== 'mtr') {
+      drawWaveProgressBar('disp-wave-canvas', pct, state.waveAmp, state.wavePhase, true);
+    }
+  }
+
+  function applyProgressVisuals(pct, previewSec = null) {
+    const clamped = Math.max(0, Math.min(100, pct));
+    $('prog-fill').style.width = `${clamped}%`;
+    $('prog-thumb').style.left = `${clamped}%`;
+    if ($('prog-track')) $('prog-track').setAttribute('aria-valuenow', String(Math.round(clamped)));
+
+    if ($('disp-prog-fill')) $('disp-prog-fill').style.width = `${clamped}%`;
+    if ($('disp-prog-thumb')) $('disp-prog-thumb').style.left = `${clamped}%`;
+    if ($('disp-prog-track')) $('disp-prog-track').setAttribute('aria-valuenow', String(Math.round(clamped)));
+
+    if (previewSec !== null && state.status) {
+      const len = state.status.length || 0;
+      const elapsedStr = fmtSec(previewSec);
+      const totalStr = fmtSec(len);
+      const remainStr = `-${fmtSec(Math.max(0, len - previewSec))}`;
+      $('val-time').textContent = state.showRemaining
+        ? `${remainStr} / ${totalStr}`
+        : `${elapsedStr} / ${totalStr}`;
+      $('prog-elapsed').textContent = elapsedStr;
+      if ($('disp-elapsed')) $('disp-elapsed').textContent = elapsedStr;
+      if ($('disp-mtr-time')) $('disp-mtr-time').textContent = `${elapsedStr} / ${totalStr}`;
+    }
+  }
+
+  async function commitSeek(pct) {
+    const len = state.status?.length || 0;
+    if (!(len > 0)) return;
+    const clampedPct = Math.max(0, Math.min(100, pct));
+    const targetSec = Math.round((clampedPct / 100) * len);
+    state.progressPct = clampedPct;
+    state.lastSeekTs = Date.now();
+    applyProgressVisuals(clampedPct, targetSec);
+
+    try {
+      const resp = await fetch('/api/seek', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ seconds: targetSec }),
+      });
+      const data = await resp.json();
+      if (!data.ok && data.error) {
+        showToast(tr('toastActionFail', data.error));
+      }
+    } catch {
+      showToast(tr('toastTransportErr'));
+    }
+  }
+
+  function bindProgressTrackScrub(trackEl) {
+    if (!trackEl) return;
+    const calcPct = (clientX) => {
+      const rect = trackEl.getBoundingClientRect();
+      if (rect.width <= 0) return 0;
+      return Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
+    };
+
+    trackEl.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      const len = state.status?.length || 0;
+      if (!(len > 0)) return;
+      e.preventDefault();
+      trackEl.setPointerCapture(e.pointerId);
+      trackEl.classList.add('dragging');
+      state.isDraggingProgress = true;
+      const pct = calcPct(e.clientX);
+      state.dragProgressPct = pct;
+      applyProgressVisuals(pct, (pct / 100) * len);
+    });
+
+    trackEl.addEventListener('pointermove', (e) => {
+      if (!state.isDraggingProgress || !trackEl.classList.contains('dragging')) return;
+      const len = state.status?.length || 0;
+      const pct = calcPct(e.clientX);
+      state.dragProgressPct = pct;
+      applyProgressVisuals(pct, (pct / 100) * len);
+    });
+
+    const finishDrag = (e, shouldCommit) => {
+      if (!trackEl.classList.contains('dragging')) return;
+      if (trackEl.hasPointerCapture && trackEl.hasPointerCapture(e.pointerId)) {
+        trackEl.releasePointerCapture(e.pointerId);
+      }
+      trackEl.classList.remove('dragging');
+      state.isDraggingProgress = false;
+      const pct = calcPct(e.clientX);
+      if (shouldCommit) {
+        commitSeek(pct);
+      } else {
+        renderClock(state.status);
+      }
+    };
+
+    trackEl.addEventListener('pointerup', (e) => finishDrag(e, true));
+    trackEl.addEventListener('pointercancel', (e) => finishDrag(e, false));
+
+    trackEl.addEventListener('keydown', (e) => {
+      const len = state.status?.length || 0;
+      if (!(len > 0)) return;
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        const deltaPct = ((e.key === 'ArrowRight' ? 5 : -5) / len) * 100;
+        commitSeek(state.progressPct + deltaPct);
+      }
+    });
+  }
+
   // --- Cover Art & Blurred Backdrop ---
+  function getCurrentTrackCoverUrl(status) {
+    const srcList = (Array.isArray(state.hqplayerPlaylist) && state.hqplayerPlaylist.length > 0)
+      ? state.hqplayerPlaylist
+      : state.playlist;
+    if (!status || !Array.isArray(srcList) || srcList.length === 0) return '';
+    const stUri = status.metadata?.uri || '';
+    const stSong = status.metadata?.song || '';
+    if (stUri) {
+      const byUri = srcList.find((p) => p.uri === stUri);
+      if (byUri) return byUri.cover || byUri.thumbUrl || (byUri.hasEmbeddedPicture ? `emb:${byUri.index}` : '') || byUri.picture || '';
+    }
+    const idx = status.track || 1;
+    const byIdx = srcList.find((p) => p.index === idx);
+    if (byIdx) {
+      const uriOk = !stUri || !byIdx.uri || byIdx.uri === stUri;
+      const songOk = !stSong || !byIdx.song || byIdx.song === stSong;
+      if (uriOk && songOk) {
+        return byIdx.cover || byIdx.thumbUrl || (byIdx.hasEmbeddedPicture ? `emb:${byIdx.index}` : '') || byIdx.picture || '';
+      }
+    }
+    return '';
+  }
+
+  function clearBackdrop() {
+    $('backdrop-a').classList.remove('visible');
+    $('backdrop-b').classList.remove('visible');
+  }
+
   function updateCover(status, forceReload = false) {
     if (!status || status.state === 0) {
       if (state.lastCoverKey !== 'stopped') {
         state.lastCoverKey = 'stopped';
+        state.coverLoadSeq++;
         $('cover-img').classList.add('hidden');
         $('cover-img').classList.remove('loaded');
         $('cover-placeholder').classList.remove('hidden');
         $('mini-cover-img').classList.add('hidden');
         $('mini-cover-img').classList.remove('loaded');
         $('mini-cover-placeholder').classList.remove('hidden');
+        clearBackdrop();
+        applyThemeColor(DEFAULT_THEME_RGB);
       }
       $('cover-placeholder-text').textContent = tr('waitingPlayback');
       return;
     }
 
-    const key = `${status.trackSerial}-${status.transportSerial}-${status.metadata?.song || ''}`;
+    const activeCoverUrl = getCurrentTrackCoverUrl(status);
+    const key = [
+      state.config.host || '',
+      status.track || 0,
+      status.trackSerial || 0,
+      status.transportSerial || 0,
+      status.metadata?.uri || '',
+      status.metadata?.song || '',
+      status.metadata?.album || '',
+      activeCoverUrl,
+    ].join('|');
     if (!forceReload && key === state.lastCoverKey) return;
     state.lastCoverKey = key;
+    const seq = ++state.coverLoadSeq;
     $('cover-placeholder-text').textContent = status.metadata?.song || tr('loadingCover');
 
-    const url = `/api/cover?v=${encodeURIComponent(key)}&t=${Date.now()}`;
+    const url = `/api/cover?s=${seq}&t=${Date.now()}`;
     const loader = new Image();
     loader.onload = () => {
+      if (seq !== state.coverLoadSeq) return;
       const img = $('cover-img');
       img.src = url;
       img.classList.remove('hidden');
@@ -654,14 +1607,24 @@
       requestAnimationFrame(() => miniImg.classList.add('loaded'));
       $('mini-cover-placeholder').classList.add('hidden');
 
+      const mtrCover = $('disp-mtr-cover');
+      if (mtrCover) {
+        mtrCover.src = url;
+        mtrCover.classList.remove('hidden');
+      }
+
       const nextId = state.activeBackdrop === 'a' ? 'backdrop-b' : 'backdrop-a';
       const prevId = state.activeBackdrop === 'a' ? 'backdrop-a' : 'backdrop-b';
       $(nextId).style.backgroundImage = `url("${url}")`;
       $(nextId).classList.add('visible');
       $(prevId).classList.remove('visible');
       state.activeBackdrop = state.activeBackdrop === 'a' ? 'b' : 'a';
+
+      // Dynamically extract dominant album color & apply to --theme-color / wave / thumb
+      applyThemeColor(extractDominantColor(loader));
     };
     loader.onerror = () => {
+      if (seq !== state.coverLoadSeq) return;
       $('cover-img').classList.add('hidden');
       $('cover-img').classList.remove('loaded');
       $('cover-placeholder').classList.remove('hidden');
@@ -669,6 +1632,9 @@
       $('mini-cover-img').classList.add('hidden');
       $('mini-cover-img').classList.remove('loaded');
       $('mini-cover-placeholder').classList.remove('hidden');
+      if ($('disp-mtr-cover')) $('disp-mtr-cover').classList.add('hidden');
+      clearBackdrop();
+      applyThemeColor(DEFAULT_THEME_RGB);
     };
     loader.src = url;
   }
@@ -685,7 +1651,9 @@
     $('btn-play').classList.toggle('is-active', st.state === 2);
     $('btn-pause').classList.toggle('is-active', st.state === 1);
 
-    $('val-track').textContent = `${st.track} / ${st.tracksTotal}`;
+    renderTrackCounter(st);
+    const activeEq = document.querySelector('#playlist-list .eq-bars');
+    if (activeEq) activeEq.classList.toggle('paused', st.state !== 2);
     const spdEl = $('val-speed');
     spdEl.textContent = `${st.processSpeed.toFixed(2)}x`;
     spdEl.className =
@@ -703,7 +1671,24 @@
     $('val-album').textContent = m.album || '—';
     $('val-song').textContent = m.song || '—';
     $('mobile-song').textContent = m.song || tr('notPlaying');
-    $('mobile-artist').textContent = [m.artist, m.album].filter(Boolean).join(' · ') || '—';
+    if (state.displayMode) {
+      $('mobile-artist').textContent = m.artist || '—';
+      if ($('display-album')) $('display-album').textContent = m.album || '';
+    } else {
+      $('mobile-artist').textContent = [m.artist, m.album].filter(Boolean).join(' · ') || '—';
+      if ($('display-album')) $('display-album').textContent = '';
+    }
+
+    // Café Display Eyebrow (live pulse dot + state label)
+    const liveDot = $('disp-live-dot');
+    const eyebrowTxt = $('disp-eyebrow-text');
+    if (liveDot) {
+      liveDot.className = `disp-live-dot${st.state === 1 ? ' paused' : st.state === 0 ? ' stopped' : ''}`;
+    }
+    if (eyebrowTxt) {
+      eyebrowTxt.textContent =
+        st.state === 2 ? tr('dispNowPlaying') : st.state === 1 ? tr('dispPaused') : tr('dispStandby');
+    }
 
     const limEl = $('val-limits');
     limEl.textContent = `${st.clips} / ${st.apod}`;
@@ -728,6 +1713,54 @@
     $('val-mode').textContent = st.activeMode || '—';
     $('val-filter').textContent = st.activeFilter || '—';
     $('val-shaper').textContent = st.activeShaper || '—';
+
+    // Café Display Unified 2x2 Spec Grid (Mode, Bitrate, Filter, Shaper) + Mtr Footer Bar
+    const ratePair =
+      m.samplerate && st.activeRate
+        ? `${fmtRate(m.samplerate)} → ${fmtRate(st.activeRate)}`
+        : st.activeRate
+          ? fmtRate(st.activeRate)
+          : '';
+    const bitratePair =
+      m.bitrate && st.outBitrate
+        ? `${fmtBitrate(m.bitrate)} → ${fmtBitrate(st.outBitrate)}`
+        : ratePair;
+    const pillsWrap = $('display-signal-pills');
+    if (pillsWrap) {
+      pillsWrap.innerHTML = '';
+      const specCards = [
+        { label: tr('lblMode').replace(/[:：]\s*$/, ''), value: st.activeMode || '—' },
+        { label: tr('lblBitrate').replace(/[:：]\s*$/, ''), value: bitratePair || '—' },
+        { label: tr('lblFilter').replace(/[:：]\s*$/, ''), value: st.activeFilter || '—' },
+        { label: tr('lblShaper').replace(/[:：]\s*$/, ''), value: st.activeShaper || '—' },
+      ];
+      for (const c of specCards) {
+        const card = document.createElement('div');
+        card.className = 'disp-sig-card';
+        const lbl = document.createElement('span');
+        lbl.className = 'disp-sig-lbl';
+        lbl.textContent = c.label;
+        const val = document.createElement('span');
+        val.className = 'disp-sig-val';
+        val.textContent = c.value;
+        val.title = c.value;
+        card.append(lbl, val);
+        pillsWrap.appendChild(card);
+      }
+    }
+    if ($('disp-mtr-title')) $('disp-mtr-title').textContent = m.song || tr('notPlaying');
+    if ($('disp-mtr-artist')) {
+      $('disp-mtr-artist').textContent = [m.artist, m.album].filter(Boolean).join(' · ') || '—';
+    }
+    if ($('disp-mtr-signal')) {
+      const sigTxt = [st.activeMode, ratePair, st.activeFilter, st.activeShaper].filter(Boolean).join(' · ');
+      $('disp-mtr-signal').textContent = sigTxt;
+      $('disp-mtr-signal').classList.toggle('hidden', !sigTxt);
+    }
+    if ($('display-extra')) {
+      const bits = [st.activeMode, st.activeFilter, st.activeShaper, $('val-format').textContent !== '—' ? $('val-format').textContent : ''].filter(Boolean);
+      $('display-extra').textContent = bits.join(' · ') || '—';
+    }
     $('val-correction').textContent =
       st.correction === 'disabled'
         ? tr('corrDisabled')
@@ -755,6 +1788,9 @@
 
   function renderClock(st) {
     if (!st) return;
+    if (state.isDraggingProgress) return;
+    if (Date.now() - state.lastSeekTs < 900) return;
+
     let pos = st.position || 0;
     const len = st.length || 0;
     if (st.state === 2 && st.timestamp) {
@@ -773,39 +1809,299 @@
     $('prog-total').textContent = totalStr;
 
     const pct = len > 0 ? Math.min(100, Math.max(0, (pos / len) * 100)) : 0;
-    $('prog-fill').style.width = `${pct}%`;
-    $('prog-thumb').style.left = `${pct}%`;
+    state.progressPct = pct;
+    applyProgressVisuals(pct);
+
+    if ($('disp-elapsed')) $('disp-elapsed').textContent = elapsedStr;
+    if ($('disp-total')) $('disp-total').textContent = totalStr;
+    if ($('disp-mtr-time')) $('disp-mtr-time').textContent = `${elapsedStr} / ${totalStr}`;
   }
 
-  function renderPlaylist(items) {
-    state.playlist = items || [];
+  function renderTrackCounter(st) {
+    const meta = state.playlistMeta;
+    if (meta && meta.source === 'lms' && meta.totalTracks > 0) {
+      const pos = meta.activeIndex >= 0 ? meta.activeIndex + 1 : '—';
+      $('val-track').textContent = `${pos} / ${meta.totalTracks} (LMS)`;
+    } else if (st) {
+      $('val-track').textContent = `${st.track} / ${st.tracksTotal}`;
+    }
+  }
+
+  function fmtTotalDuration(totalSec) {
+    const s = Math.max(0, Math.floor(totalSec || 0));
+    if (s <= 0) return '';
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    if (h > 0) return `${h}h ${String(m).padStart(2, '0')}m`;
+    return `${Math.max(1, m)}m`;
+  }
+
+  function locateActiveTrack({ pulse = false } = {}) {
+    const container = $('playlist-scroll');
+    const activeEl = $('playlist-list')?.querySelector('.playlist-item.active');
+    if (!container || !activeEl) return;
+    const cRect = container.getBoundingClientRect();
+    const eRect = activeEl.getBoundingClientRect();
+    const targetTop =
+      container.scrollTop + (eRect.top - cRect.top) - (container.clientHeight - activeEl.offsetHeight) / 2;
+    container.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
+    if (pulse) {
+      activeEl.classList.remove('pulse-locate');
+      void activeEl.offsetWidth;
+      activeEl.classList.add('pulse-locate');
+      setTimeout(() => activeEl.classList.remove('pulse-locate'), 900);
+    }
+  }
+
+  async function playPlaylistItem(item, isActive, liEl) {
+    if (state.transportBusy) return;
+    // Guard: clicking the currently playing track will not restart it from 0:00
+    if (isActive && state.status?.state === 2) return;
+    // If the active track is currently paused, resume cleanly without restarting
+    if (isActive && state.status?.state === 1) {
+      await sendTransport('play');
+      return;
+    }
+
+    state.transportBusy = true;
+    if (liEl) liEl.classList.add('is-jumping');
+    try {
+      const resp = await fetch('/api/playlist/play', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          index: item.index,
+          source: state.playlistMeta?.source || 'hqplayer',
+        }),
+      });
+      const data = await resp.json();
+      if (!data.ok) {
+        showToast(tr('toastActionFail', data.error || data.result || 'Error'));
+      }
+    } catch {
+      showToast(tr('toastTransportErr'));
+    } finally {
+      state.transportBusy = false;
+      if (liEl) liEl.classList.remove('is-jumping');
+    }
+  }
+
+  function renderPlaylist(payload) {
+    const isStructured = payload && !Array.isArray(payload) && Array.isArray(payload.items);
+    if (isStructured) {
+      state.playlist = payload.items;
+      if (Array.isArray(payload.hqplayerItems)) {
+        state.hqplayerPlaylist = payload.hqplayerItems;
+      }
+      state.playlistMeta = {
+        source: payload.source || 'hqplayer',
+        playerName: payload.playerName || '',
+        lmsOrigin: payload.lmsOrigin || '',
+        activeIndex: Number.isFinite(Number(payload.activeIndex)) ? Number(payload.activeIndex) : -1,
+        totalTracks: Number.isFinite(Number(payload.totalTracks)) ? Number(payload.totalTracks) : payload.items.length,
+        offset: Number(payload.offset) || 0,
+      };
+    } else {
+      const arr = Array.isArray(payload) ? payload : [];
+      state.playlist = arr;
+      state.hqplayerPlaylist = arr;
+      state.playlistMeta = {
+        source: 'hqplayer',
+        playerName: state.info?.name || 'HQPlayer',
+        lmsOrigin: '',
+        activeIndex: -1,
+        totalTracks: arr.length,
+        offset: 0,
+      };
+    }
+
+    const meta = state.playlistMeta;
+    const isLms = meta.source === 'lms';
+    const metaBar = $('playlist-meta-bar');
+    const footerEl = $('playlist-footer');
+    const showMeta = isLms || state.playlist.length > 1;
+
+    if (metaBar) {
+      metaBar.classList.toggle('hidden', !showMeta);
+      const badge = $('playlist-source-badge');
+      if (badge) {
+        badge.textContent = isLms ? 'LMS' : 'HQP';
+        badge.classList.toggle('lms', isLms);
+        badge.title = meta.playerName || (isLms ? 'LMS' : 'HQPlayer');
+      }
+      const nameEl = $('playlist-source-name');
+      if (nameEl) {
+        // Keep header tidy on narrow sidebars (full player name is on badge tooltip)
+        const shortName = (meta.playerName || '')
+          .replace(/^HQPlayer\s*\(([^)]+)\)$/i, '$1')
+          .trim();
+        nameEl.textContent = shortName && shortName !== state.info?.name ? shortName : '';
+        nameEl.title = meta.playerName || '';
+      }
+      const countBtn = $('btn-playlist-locate');
+      if (countBtn) {
+        const curNum = isLms
+          ? (meta.activeIndex >= 0 ? meta.activeIndex + 1 : '—')
+          : (state.status?.track || 1);
+        countBtn.textContent = `${curNum} / ${meta.totalTracks || state.playlist.length}`;
+      }
+    }
+
+    renderTrackCounter(state.status);
+    renderDisplayUpNext();
+
     const ul = $('playlist-list');
     if (state.playlist.length === 0) {
       ul.innerHTML = `<li class="playlist-empty">${tr('playlistEmpty')}</li>`;
+      if (footerEl) footerEl.classList.add('hidden');
       return;
     }
-    const activeTrack = state.status?.track || 1;
-    ul.innerHTML = '';
-    for (const item of state.playlist) {
-      const li = document.createElement('li');
-      li.className = `playlist-item${item.index === activeTrack ? ' active' : ''}`;
 
-      const left = document.createElement('div');
-      left.style.minWidth = '0';
+    const q = (state.playlistFilter || '').trim().toLowerCase();
+    const filtered = q
+      ? state.playlist.filter((item) => {
+          const hay = `${item.song || ''} ${item.artist || ''} ${item.album || ''} ${item.year || ''}`.toLowerCase();
+          return hay.includes(q);
+        })
+      : state.playlist;
+
+    if (footerEl) {
+      footerEl.classList.toggle('hidden', !showMeta);
+      const sumEl = $('playlist-footer-summary');
+      if (sumEl) {
+        if (q) {
+          sumEl.textContent = tr('plSummaryFiltered', filtered.length, meta.totalTracks || state.playlist.length);
+        } else {
+          const totalSec = state.playlist.reduce((acc, it) => acc + (Number(it.length) || 0), 0);
+          sumEl.textContent = tr('plSummaryCount', meta.totalTracks || state.playlist.length, fmtTotalDuration(totalSec));
+        }
+      }
+    }
+
+    if (filtered.length === 0) {
+      ul.innerHTML = `<li class="playlist-empty">${tr('plNoMatches')}</li>`;
+      return;
+    }
+
+    const activeTrack = isLms ? meta.activeIndex : (state.status?.track || 1);
+    const isPlaying = state.status?.state === 2;
+    const hasAnyThumb = isLms || filtered.some((it) => Boolean(it.thumbUrl));
+    const frag = document.createDocumentFragment();
+
+    for (let i = 0; i < filtered.length; i++) {
+      const item = filtered[i];
+      const isActive = item.index === activeTrack;
+      const li = document.createElement('li');
+      li.className = `playlist-item${isActive ? ' active' : ''}${!hasAnyThumb ? ' no-thumb' : ''}`;
+      li.setAttribute('role', 'button');
+      li.tabIndex = 0;
+      li.dataset.trackIndex = String(item.index);
+      li.addEventListener('click', () => playPlaylistItem(item, isActive, li));
+      li.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          playPlaylistItem(item, isActive, li);
+        }
+      });
+
+      // Column 1: Track number (switches to ▶ on hover) or animated EQ indicator on active row
+      const numCol = document.createElement('span');
+      numCol.className = 'pl-num';
+      if (isActive) {
+        const eq = document.createElement('span');
+        eq.className = `eq-bars${isPlaying ? '' : ' paused'}`;
+        eq.innerHTML = '<i></i><i></i><i></i>';
+        numCol.appendChild(eq);
+      } else {
+        const numText = document.createElement('span');
+        numText.className = 'pl-num-text';
+        numText.textContent = String(item.displayNumber || item.index + (isLms ? 1 : 0));
+        const playGlyph = document.createElement('span');
+        playGlyph.className = 'pl-play-glyph';
+        playGlyph.textContent = '▶';
+        numCol.append(numText, playGlyph);
+      }
+      li.appendChild(numCol);
+
+      // Column 2: Lazy-loaded 36x36 album thumbnail (LMS proxy or native HQPlayer embedded artwork)
+      if (hasAnyThumb) {
+        const thumbWrap = document.createElement('div');
+        thumbWrap.className = 'pl-thumb-wrap';
+        const thumbSrc =
+          isLms && item.thumbPath && meta.lmsOrigin
+            ? `/api/thumb?origin=${encodeURIComponent(meta.lmsOrigin)}&p=${encodeURIComponent(item.thumbPath)}`
+            : item.thumbUrl || '';
+        if (thumbSrc) {
+          const img = document.createElement('img');
+          img.className = 'pl-thumb';
+          img.loading = 'lazy';
+          img.decoding = 'async';
+          img.alt = '';
+          img.src = thumbSrc;
+          img.onerror = () => {
+            img.remove();
+            const fb = document.createElement('span');
+            fb.className = 'pl-thumb-fallback';
+            fb.textContent = '♪';
+            thumbWrap.appendChild(fb);
+          };
+          thumbWrap.appendChild(img);
+        } else {
+          const fb = document.createElement('span');
+          fb.className = 'pl-thumb-fallback';
+          fb.textContent = '♪';
+          thumbWrap.appendChild(fb);
+        }
+        li.appendChild(thumbWrap);
+      }
+
+      // Column 3: Song title (up to 2 lines) + Artist + Album (Year)
+      const infoCol = document.createElement('div');
+      infoCol.className = 'pl-info';
       const title = document.createElement('div');
       title.className = 'pl-title';
-      title.textContent = item.song || item.uri || `Track ${item.index}`;
-      const artist = document.createElement('div');
-      artist.className = 'pl-artist';
-      artist.textContent = [item.artist, item.album].filter(Boolean).join(' — ');
-      left.append(title, artist);
+      title.textContent = item.song || item.uri || `Track ${item.displayNumber || item.index}`;
+      title.title = title.textContent;
+      infoCol.appendChild(title);
 
+      if (item.artist) {
+        const artist = document.createElement('div');
+        artist.className = 'pl-artist';
+        artist.textContent = item.artist;
+        artist.title = item.artist;
+        infoCol.appendChild(artist);
+      }
+
+      if (item.album) {
+        const albumText =
+          item.year && !item.album.includes(`(${item.year})`)
+            ? `${item.album} (${item.year})`
+            : item.album;
+        const albumEl = document.createElement('div');
+        albumEl.className = 'pl-album';
+        albumEl.textContent = albumText;
+        albumEl.title = albumText;
+        infoCol.appendChild(albumEl);
+      }
+      li.appendChild(infoCol);
+
+      // Column 4: Duration
       const dur = document.createElement('span');
       dur.className = 'pl-len';
       dur.textContent = fmtSec(item.length);
+      li.appendChild(dur);
 
-      li.append(left, dur);
-      ul.appendChild(li);
+      frag.appendChild(li);
+    }
+
+    ul.innerHTML = '';
+    ul.appendChild(frag);
+
+    // Smooth auto-scroll to currently playing track when track/server changes (never fight user scrolling)
+    const scrollKey = `${state.config.host}|${meta.source}|${activeTrack}`;
+    if (!q && !state.isHoveringPlaylist && activeTrack >= 0 && scrollKey !== state.lastAutoScrolledKey) {
+      state.lastAutoScrolledKey = scrollKey;
+      requestAnimationFrame(() => locateActiveTrack({ pulse: false }));
     }
   }
 
@@ -894,6 +2190,10 @@
 
   // --- Transport Controls ---
   async function sendTransport(action) {
+    if (state.transportBusy) return;
+    state.transportBusy = true;
+    const btns = document.querySelectorAll('[data-action]');
+    btns.forEach((b) => { b.disabled = true; });
     try {
       const resp = await fetch('/api/control', {
         method: 'POST',
@@ -901,54 +2201,170 @@
         body: JSON.stringify({ action }),
       });
       const data = await resp.json();
-      if (!data.ok) showToast(tr('toastActionFail', data.error));
+      if (!data.ok) showToast(tr('toastActionFail', data.error || data.result || 'Error'));
     } catch {
       showToast(tr('toastTransportErr'));
+    } finally {
+      state.transportBusy = false;
+      btns.forEach((b) => { b.disabled = false; });
     }
   }
 
-  // --- DSP Options Panel ---
+  // --- DSP Options, Toggles, Input, Matrix & Configuration Presets ---
+  function renderEngineState(es) {
+    if (!es) return;
+    state.engineState = { ...state.engineState, ...es };
+    const r = Number(state.engineState.repeat) || 0;
+    const repBtn = $('btn-toggle-repeat');
+    if (repBtn) {
+      repBtn.classList.toggle('active', r > 0);
+      $('val-toggle-repeat').textContent = r === 2 ? tr('repeatTrack') : r === 1 ? tr('repeatAll') : tr('repeatOff');
+    }
+    const rndBtn = $('btn-toggle-random');
+    if (rndBtn) {
+      rndBtn.classList.toggle('active', !!state.engineState.random);
+      $('val-toggle-random').textContent = state.engineState.random ? 'ON' : 'OFF';
+    }
+    if ($('btn-toggle-adaptive')) $('btn-toggle-adaptive').classList.toggle('active', !!state.engineState.adaptive);
+    if ($('btn-toggle-invert')) $('btn-toggle-invert').classList.toggle('active', !!state.engineState.invert);
+    if ($('btn-toggle-convolution')) $('btn-toggle-convolution').classList.toggle('active', !!state.engineState.convolution);
+  }
+
+  function populateDspOptions(opts) {
+    if (!opts) return;
+    state.dspCaps = opts;
+    if (opts.state) renderEngineState(opts.state);
+
+    const standardMap = {
+      mode: $('dsp-mode'),
+      filter1x: $('dsp-filter1x'),
+      filterNx: $('dsp-filterNx'),
+      shaper: $('dsp-shaper'),
+      samplerate: $('dsp-samplerate'),
+    };
+    for (const [key, sel] of Object.entries(standardMap)) {
+      if (!sel) continue;
+      const group = opts[key];
+      sel.innerHTML = '';
+      for (const opt of group?.options || []) {
+        const el = document.createElement('option');
+        el.value = opt.value;
+        el.textContent = opt.label;
+        if (opt.selected) el.selected = true;
+        sel.appendChild(el);
+      }
+    }
+
+    // Input Source selector
+    const inSel = $('dsp-input');
+    if (inSel) {
+      inSel.innerHTML = '';
+      const defOpt = document.createElement('option');
+      defOpt.value = '';
+      defOpt.textContent = tr('optInputPlaylist');
+      inSel.appendChild(defOpt);
+      for (const opt of opts.input?.options || []) {
+        const el = document.createElement('option');
+        el.value = opt.value;
+        el.textContent = opt.label;
+        inSel.appendChild(el);
+      }
+      inSel.value = opts.input?.selected || '';
+    }
+
+    // Matrix & Upmixing Profiles
+    const matSel = $('dsp-matrix');
+    if (matSel) {
+      matSel.innerHTML = '';
+      const noneOpt = document.createElement('option');
+      noneOpt.value = '';
+      noneOpt.textContent = tr('optMatrixNone');
+      matSel.appendChild(noneOpt);
+      for (const name of opts.matrix?.options || []) {
+        const el = document.createElement('option');
+        el.value = name;
+        el.textContent = name;
+        matSel.appendChild(el);
+      }
+      matSel.value = opts.matrix?.selected || '';
+    }
+
+    // Complete Configuration Presets
+    const preSel = $('dsp-preset');
+    if (preSel) {
+      const list = opts.presets?.options || [];
+      preSel.innerHTML = '';
+      if (list.length === 0) {
+        const el = document.createElement('option');
+        el.value = '';
+        el.textContent = tr('optPresetNone');
+        preSel.appendChild(el);
+      } else {
+        for (const name of list) {
+          const el = document.createElement('option');
+          el.value = name;
+          el.textContent = name;
+          preSel.appendChild(el);
+        }
+        if (opts.presets?.selected && list.includes(opts.presets.selected)) {
+          preSel.value = opts.presets.selected;
+        }
+      }
+    }
+
+    state.dspLoaded = true;
+    setDspUnlocked(state.dspUnlocked);
+  }
+
   async function loadDspOptions() {
     try {
       const resp = await fetch('/api/dsp-options');
       const data = await resp.json();
       if (!data.ok) throw new Error(data.error);
-      const map = {
-        mode: $('dsp-mode'),
-        filter1x: $('dsp-filter1x'),
-        filterNx: $('dsp-filterNx'),
-        shaper: $('dsp-shaper'),
-        samplerate: $('dsp-samplerate'),
-      };
-      for (const [key, sel] of Object.entries(map)) {
-        const group = data.options[key];
-        sel.innerHTML = '';
-        for (const opt of group?.options || []) {
-          const el = document.createElement('option');
-          el.value = opt.value;
-          el.textContent = opt.label;
-          if (opt.selected) el.selected = true;
-          sel.appendChild(el);
-        }
-      }
-      state.dspLoaded = true;
+      populateDspOptions(data.options);
     } catch (err) {
       showToast(tr('toastDspLoadErr', err.message));
     }
   }
 
+  async function sendToggle(name, value) {
+    try {
+      const resp = await fetch('/api/toggle', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, value }),
+      });
+      const data = await resp.json();
+      if (!data.ok) throw new Error(data.error || 'Error');
+      renderEngineState(data.state);
+    } catch (err) {
+      showToast(tr('toastToggleFail', err.message));
+    }
+  }
+
   function setDspUnlocked(unlocked) {
     state.dspUnlocked = unlocked;
-    const fields = ['dsp-mode', 'dsp-filter1x', 'dsp-filterNx', 'dsp-shaper', 'dsp-samplerate'];
-    for (const id of fields) $(id).disabled = !unlocked;
+    const fields = ['dsp-mode', 'dsp-filter1x', 'dsp-filterNx', 'dsp-shaper', 'dsp-samplerate', 'dsp-input', 'dsp-matrix'];
+    for (const id of fields) {
+      if ($(id)) $(id).disabled = !unlocked;
+    }
+    const toggleBtns = ['btn-toggle-adaptive', 'btn-toggle-invert', 'btn-toggle-convolution'];
+    for (const id of toggleBtns) {
+      if ($(id)) $(id).disabled = !unlocked;
+    }
+    const hasPresets = (state.dspCaps?.presets?.options?.length || 0) > 0;
+    if ($('dsp-preset')) $('dsp-preset').disabled = !unlocked || !hasPresets;
+    if ($('btn-preset-load')) $('btn-preset-load').disabled = !unlocked || !hasPresets;
     $('btn-dsp-apply').disabled = !unlocked;
     $('dsp-lock-status').textContent = unlocked ? tr('dspUnlocked') : tr('dspLocked');
     $('btn-dsp-lock').textContent = unlocked ? tr('dspLockBtn') : tr('dspUnlockBtn');
   }
 
-  // --- Smooth 60 FPS Vertical Meter Animation Loop ---
-  function animateFrame() {
-    if (state.mtrActive) {
+  // --- Smooth 60 FPS Vertical Meter & Fluid Progress Wave Animation Loop ---
+  function animateFrame(nowTs) {
+    updateWaveAnimations(nowTs || performance.now());
+
+    if (isMtrVisible()) {
       for (let i = 0; i < 2; i++) {
         const ch = state.channels[i];
         ch.dispPeak = ch.peak > ch.dispPeak
@@ -980,11 +2396,43 @@
     const es = new EventSource('/api/events');
 
     es.addEventListener('config', (e) => {
+      const prevHost = state.config.host;
+      const prevPort = state.config.controlPort;
       state.config = JSON.parse(e.data);
-      $('set-host').value = state.config.host;
-      $('set-control-port').value = state.config.controlPort;
-      $('set-meter-port').value = state.config.meterPort;
-      $('set-web-port').value = state.config.webPort;
+      const targetSwitched = prevHost && (prevHost !== state.config.host || prevPort !== state.config.controlPort);
+      if (targetSwitched) {
+        state.lastCoverKey = '';
+        state.lastAutoScrolledKey = '';
+        state.playlistFilter = '';
+        state.playlist = [];
+        state.hqplayerPlaylist = [];
+        state.playlistMeta = { source: 'hqplayer', playerName: '', lmsOrigin: '', activeIndex: -1, totalTracks: 0, offset: 0 };
+        renderPlaylist([]);
+        if ($('playlist-filter-input')) $('playlist-filter-input').value = '';
+        if ($('playlist-search-wrap')) $('playlist-search-wrap').classList.add('hidden');
+        if ($('btn-playlist-search')) $('btn-playlist-search').classList.remove('active');
+        state.dspLoaded = false;
+        state.dspCaps = null;
+        clearSpectrograms();
+        if ($('tab-dsp')?.classList.contains('active')) {
+          setTimeout(() => loadDspOptions(), 450);
+        }
+      }
+      const modalOpen = !$('settings-modal').classList.contains('hidden');
+      if (!modalOpen) {
+        $('set-host').value = state.config.host || '';
+        syncConnModeUI(state.config.mode || 'auto');
+      }
+      renderDiscoveredServers();
+    });
+
+    es.addEventListener('servers', (e) => {
+      const payload = JSON.parse(e.data);
+      state.scanningServers = !!payload.scanning;
+      if (Array.isArray(payload.servers)) {
+        state.servers = payload.servers;
+      }
+      renderDiscoveredServers();
     });
 
     es.addEventListener('connection', (e) => {
@@ -992,7 +2440,9 @@
       state.connected = !!info.connected;
       $('conn-dot').className = `status-dot ${state.connected ? 'online' : 'offline'}`;
       if (!state.connected) {
-        $('top-server-meta').textContent = tr('reconnectingHost', info.host, info.port);
+        $('top-server-meta').textContent = info.host
+          ? tr('reconnectingHost', info.host, info.port)
+          : tr('autoSearchingMeta');
       }
     });
 
@@ -1009,22 +2459,27 @@
       renderVolumeRange(JSON.parse(e.data));
     });
 
+    es.addEventListener('engineState', (e) => {
+      renderEngineState(JSON.parse(e.data));
+    });
+
     es.addEventListener('status', (e) => {
       renderStatus(JSON.parse(e.data));
     });
 
     es.addEventListener('playlist', (e) => {
       renderPlaylist(JSON.parse(e.data));
-      if (state.status && state.status.state !== 0 && !$('cover-img').classList.contains('loaded')) {
-        updateCover(state.status, true);
+      if (state.status && state.status.state !== 0) {
+        updateCover(state.status, false);
       }
     });
 
     es.addEventListener('meter', (e) => {
       const m = JSON.parse(e.data);
+      const mtrVis = isMtrVisible();
       if (m.nyquist && m.nyquist > 0) {
         state.nyquist = m.nyquist;
-        if (state.mtrActive) renderSpecAxis(state.nyquist);
+        if (mtrVis) renderSpecAxis(state.nyquist);
       }
       if (Array.isArray(m.channels)) {
         for (let i = 0; i < Math.min(2, m.channels.length); i++) {
@@ -1034,8 +2489,13 @@
           dst.peak = src.peak;
           dst.rms = src.rms;
           dst.maxRms = src.maxRms;
-          if (state.mtrActive && src.spec) {
-            pushSpectrogramColumn(`spec-ch${i}`, decodeBase64Bytes(src.spec));
+          if (src.spec) {
+            const bytes = decodeBase64Bytes(src.spec);
+            if (mtrVis) {
+              pushSpectrogramColumn(`spec-ch${i}`, bytes);
+            } else {
+              recordSpectrogramHistoryOnly(`spec-ch${i}`, bytes);
+            }
           }
         }
       }
@@ -1062,6 +2522,69 @@
       if (state.mtrActive) setMtrMode(false);
     });
 
+    // Playlist Preview Toolbar: Locate active track, toggle quick filter, manual refresh
+    const plScroll = $('playlist-scroll');
+    if (plScroll) {
+      plScroll.addEventListener('mouseenter', () => { state.isHoveringPlaylist = true; });
+      plScroll.addEventListener('mouseleave', () => { state.isHoveringPlaylist = false; });
+    }
+    if ($('btn-playlist-locate')) {
+      $('btn-playlist-locate').addEventListener('click', () => {
+        if (state.playlistFilter) {
+          state.playlistFilter = '';
+          if ($('playlist-filter-input')) $('playlist-filter-input').value = '';
+          renderPlaylist({ ...state.playlistMeta, items: state.playlist, hqplayerItems: state.hqplayerPlaylist });
+        }
+        locateActiveTrack({ pulse: true });
+      });
+    }
+    if ($('btn-playlist-search')) {
+      $('btn-playlist-search').addEventListener('click', () => {
+        const wrap = $('playlist-search-wrap');
+        const input = $('playlist-filter-input');
+        const willOpen = wrap.classList.contains('hidden');
+        wrap.classList.toggle('hidden', !willOpen);
+        $('btn-playlist-search').classList.toggle('active', willOpen);
+        if (willOpen) {
+          input.focus();
+        } else {
+          state.playlistFilter = '';
+          input.value = '';
+          renderPlaylist({ ...state.playlistMeta, items: state.playlist, hqplayerItems: state.hqplayerPlaylist });
+        }
+      });
+    }
+    if ($('playlist-filter-input')) {
+      $('playlist-filter-input').addEventListener('input', (e) => {
+        state.playlistFilter = e.target.value || '';
+        renderPlaylist({ ...state.playlistMeta, items: state.playlist, hqplayerItems: state.hqplayerPlaylist });
+      });
+      $('playlist-filter-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          state.playlistFilter = '';
+          e.target.value = '';
+          $('playlist-search-wrap').classList.add('hidden');
+          $('btn-playlist-search').classList.remove('active');
+          renderPlaylist({ ...state.playlistMeta, items: state.playlist, hqplayerItems: state.hqplayerPlaylist });
+        }
+      });
+    }
+    if ($('btn-playlist-refresh')) {
+      $('btn-playlist-refresh').addEventListener('click', async () => {
+        try {
+          const resp = await fetch('/api/playlist?refresh=1');
+          const data = await resp.json();
+          if (data.ok && data.playlist) {
+            renderPlaylist(data.playlist);
+            showToast(tr('toastPlaylistRefreshed'));
+          }
+        } catch {
+          showToast(tr('toastBackendErr'));
+        }
+      });
+    }
+
     // Right panel tabs
     document.querySelectorAll('.tab-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -1081,6 +2604,51 @@
       loadDspOptions();
       showToast(tr('toastDspRefreshed'));
     });
+    // Playback & Engine Signal Toggle Pills
+    $('btn-toggle-repeat').addEventListener('click', () => {
+      const next = ((Number(state.engineState.repeat) || 0) + 1) % 3;
+      sendToggle('repeat', next);
+    });
+    $('btn-toggle-random').addEventListener('click', () => {
+      sendToggle('random', !state.engineState.random);
+    });
+    $('btn-toggle-adaptive').addEventListener('click', () => {
+      if (!state.dspUnlocked) return;
+      sendToggle('adaptive', !state.engineState.adaptive);
+    });
+    $('btn-toggle-invert').addEventListener('click', () => {
+      if (!state.dspUnlocked) return;
+      sendToggle('invert', !state.engineState.invert);
+    });
+    $('btn-toggle-convolution').addEventListener('click', () => {
+      if (!state.dspUnlocked) return;
+      sendToggle('convolution', !state.engineState.convolution);
+    });
+
+    // Load Complete Configuration Preset
+    $('btn-preset-load').addEventListener('click', async () => {
+      if (!state.dspUnlocked) return;
+      const presetName = $('dsp-preset').value;
+      if (!presetName) return;
+      try {
+        const resp = await fetch('/api/preset', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: presetName }),
+        });
+        const data = await resp.json();
+        if (data.ok) {
+          populateDspOptions(data.options);
+          showToast(tr('toastPresetLoaded', presetName));
+          setDspUnlocked(false);
+        } else {
+          showToast(tr('toastPresetFail', data.error));
+        }
+      } catch (err) {
+        showToast(tr('toastPresetFail', err.message));
+      }
+    });
+
     $('dsp-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!state.dspUnlocked) return;
@@ -1090,6 +2658,8 @@
         filterNx: $('dsp-filterNx').value,
         shaper: $('dsp-shaper').value,
         samplerate: $('dsp-samplerate').value,
+        input: $('dsp-input').value,
+        matrixProfile: $('dsp-matrix').value,
       };
       showToast(tr('toastDspApplying'));
       try {
@@ -1100,6 +2670,7 @@
         });
         const data = await resp.json();
         if (data.ok) {
+          populateDspOptions(data.options);
           showToast(tr('toastDspApplied'));
           setDspUnlocked(false);
         } else {
@@ -1114,6 +2685,10 @@
     document.querySelectorAll('[data-action]').forEach((btn) => {
       btn.addEventListener('click', () => sendTransport(btn.dataset.action));
     });
+
+    // Interactive fluid wave progress bar scrubbing (Dock & Display Mode)
+    bindProgressTrackScrub($('prog-track'));
+    bindProgressTrackScrub($('disp-prog-track'));
 
     // Volume slider
     const slider = $('vol-slider');
@@ -1185,10 +2760,35 @@
       if (target !== null) commitVolume(target, true);
     });
 
+    // Top-bar Server Switcher Dropdown
+    $('btn-server-picker').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const dd = $('server-dropdown');
+      const willOpen = dd.classList.contains('hidden');
+      dd.classList.toggle('hidden', !willOpen);
+      $('btn-server-picker').setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      if (willOpen) {
+        renderDiscoveredServers();
+        if (state.servers.length === 0 && !state.scanningServers) {
+          triggerServerScan({ silent: true });
+        }
+      }
+    });
+    $('btn-dropdown-scan').addEventListener('click', () => triggerServerScan());
+    $('btn-dropdown-manual').addEventListener('click', () => {
+      closeServerDropdown();
+      openSettingsModal({ forceMode: 'manual' });
+    });
+    document.addEventListener('click', (e) => {
+      const wrap = document.querySelector('.server-picker-wrap');
+      if (wrap && !wrap.contains(e.target)) closeServerDropdown();
+    });
+
     // Settings modal: Live Preview while open, Revert on Cancel/Close/Esc, Commit only on Save
     let settingsSnapshot = null;
 
-    function openSettingsModal() {
+    function openSettingsModal({ forceMode = null } = {}) {
+      const currentMode = state.config.mode || 'auto';
       settingsSnapshot = {
         lang: state.lang,
         specPalette: state.specPalette,
@@ -1196,20 +2796,27 @@
         fontSize: state.fontSize,
         uiScale: state.uiScale,
         volGuardEnabled: state.volGuardEnabled,
-        host: state.config.host,
-        controlPort: state.config.controlPort,
-        meterPort: state.config.meterPort,
-        webPort: state.config.webPort,
+        tvPref: state.tvPref,
+        keepAwake: state.keepAwake,
+        oledShift: state.oledShift,
+        mode: currentMode,
+        host: state.config.host || '',
       };
       $('set-lang').value = state.lang;
       $('set-vol-guard').checked = state.volGuardEnabled;
-      $('set-host').value = state.config.host;
-      $('set-control-port').value = state.config.controlPort;
-      $('set-meter-port').value = state.config.meterPort;
-      $('set-web-port').value = state.config.webPort;
+      $('set-host').value = state.config.host || '';
+      const openMode = forceMode || currentMode;
+      syncConnModeUI(openMode);
       applyDisplayPrefs({ persist: false });
       applySpecPalette(state.specPalette, { redraw: false, persist: false });
+      applyTvAndAwakePrefs({ persist: false });
+      renderDiscoveredServers();
       $('settings-modal').classList.remove('hidden');
+      if (tvNavCtrl && state.tvActive) setTimeout(() => tvNavCtrl.focusScope(), 40);
+
+      if (openMode === 'auto' && state.servers.length === 0 && !state.scanningServers) {
+        triggerServerScan({ silent: true });
+      }
     }
 
     function cancelSettingsModal() {
@@ -1221,21 +2828,38 @@
         state.fontSize = snap.fontSize;
         state.uiScale = snap.uiScale;
         state.volGuardEnabled = snap.volGuardEnabled;
+        state.tvPref = snap.tvPref;
+        state.keepAwake = snap.keepAwake;
+        state.oledShift = snap.oledShift;
         $('set-vol-guard').checked = snap.volGuardEnabled;
         $('set-host').value = snap.host;
-        $('set-control-port').value = snap.controlPort;
-        $('set-meter-port').value = snap.meterPort;
-        $('set-web-port').value = snap.webPort;
+        syncConnModeUI(snap.mode);
         if (state.lang !== snap.lang) {
           applyLanguage(snap.lang, { persist: false });
         }
         applyDisplayPrefs({ persist: false });
         applySpecPalette(snap.specPalette, { redraw: paletteChanged, persist: false });
+        applyTvAndAwakePrefs({ persist: false });
       }
       $('settings-modal').classList.add('hidden');
     }
 
     $('set-vol-guard').checked = state.volGuardEnabled;
+    $('set-conn-mode').addEventListener('change', (e) => {
+      const m = e.target.value;
+      syncConnModeUI(m);
+      if (m === 'auto' && state.servers.length === 0 && !state.scanningServers) {
+        triggerServerScan({ silent: true });
+      }
+    });
+    $('set-discovered-host').addEventListener('change', (e) => {
+      const sel = e.target;
+      const opt = sel.options[sel.selectedIndex];
+      if (opt && opt.value) {
+        $('set-host').value = opt.value;
+      }
+    });
+    $('btn-scan-servers').addEventListener('click', () => triggerServerScan());
     $('set-lang').addEventListener('change', (e) => {
       applyLanguage(e.target.value, { persist: false });
     });
@@ -1258,6 +2882,59 @@
       state.uiScale = 100;
       applyDisplayPrefs({ persist: false });
     });
+    if ($('set-tv-mode')) {
+      $('set-tv-mode').addEventListener('change', (e) => {
+        state.tvPref = e.target.value;
+        applyTvAndAwakePrefs({ persist: false });
+      });
+    }
+    if ($('set-keep-awake')) {
+      $('set-keep-awake').addEventListener('change', (e) => {
+        state.keepAwake = e.target.checked;
+        applyTvAndAwakePrefs({ persist: false });
+      });
+    }
+    if ($('set-oled-shift')) {
+      $('set-oled-shift').addEventListener('change', (e) => {
+        state.oledShift = e.target.checked;
+        applyTvAndAwakePrefs({ persist: false });
+      });
+    }
+    if ($('btn-display-mode')) {
+      $('btn-display-mode').addEventListener('click', () => setDisplayMode(!state.displayMode));
+    }
+    if ($('btn-display-exit')) {
+      $('btn-display-exit').addEventListener('click', () => setDisplayMode(false));
+    }
+    document.querySelectorAll('.disp-mode-btn[data-display-style]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setDisplayStyle(btn.dataset.displayStyle, { persist: true });
+        if (!state.tvActive) btn.blur();
+        isHoveringDisplayToolbar = false;
+        armDisplayIdleTimer();
+      });
+    });
+    const dispToolbar = $('display-toolbar');
+    if (dispToolbar) {
+      dispToolbar.addEventListener('mouseenter', () => {
+        isHoveringDisplayToolbar = true;
+        if (state.displayMode) {
+          clearTimeout(displayIdleTimer);
+          document.documentElement.dataset.displayIdle = '0';
+        }
+      });
+      dispToolbar.addEventListener('mouseleave', () => {
+        isHoveringDisplayToolbar = false;
+        if (state.displayMode) armDisplayIdleTimer();
+      });
+    }
+    for (const ev of ['pointermove', 'pointerdown', 'touchstart', 'keydown']) {
+      window.addEventListener(ev, () => {
+        if (state.displayMode) armDisplayIdleTimer();
+      }, { passive: true });
+    }
+    updateDisplayClock();
+    setInterval(updateDisplayClock, 15000);
 
     let resizeRaf = 0;
     window.addEventListener('resize', () => {
@@ -1269,7 +2946,7 @@
       });
     });
 
-    $('btn-settings').addEventListener('click', openSettingsModal);
+    $('btn-settings').addEventListener('click', () => openSettingsModal());
     $('btn-settings-close').addEventListener('click', cancelSettingsModal);
     $('settings-modal').addEventListener('click', (e) => {
       if (e.target === $('settings-modal')) cancelSettingsModal();
@@ -1277,6 +2954,18 @@
 
     $('settings-form').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const chosenMode = $('set-conn-mode').value === 'manual' ? 'manual' : 'auto';
+      const chosenHost =
+        chosenMode === 'auto'
+          ? ($('set-discovered-host').value || '').trim()
+          : $('set-host').value.trim();
+
+      if (chosenMode === 'manual' && !chosenHost) {
+        showToast(tr('toastHostRequired'));
+        $('set-host').focus();
+        return;
+      }
+
       // Commit and persist all UI preferences
       applyLanguage($('set-lang').value, { persist: true });
       applySpecPalette($('set-spec-palette').value, { redraw: true, persist: true });
@@ -1286,19 +2975,19 @@
       applyDisplayPrefs({ persist: true });
       state.volGuardEnabled = $('set-vol-guard').checked;
       localStorage.setItem('hqp_vol_guard', state.volGuardEnabled ? '1' : '0');
+      if ($('set-tv-mode')) state.tvPref = $('set-tv-mode').value;
+      if ($('set-keep-awake')) state.keepAwake = $('set-keep-awake').checked;
+      if ($('set-oled-shift')) state.oledShift = $('set-oled-shift').checked;
+      applyTvAndAwakePrefs({ persist: true });
 
       const payload = {
-        host: $('set-host').value.trim(),
-        controlPort: Number($('set-control-port').value),
-        meterPort: Number($('set-meter-port').value),
-        webPort: Number($('set-web-port').value),
+        mode: chosenMode,
+        host: chosenHost,
       };
 
       const connChanged =
-        payload.host !== state.config.host ||
-        payload.controlPort !== Number(state.config.controlPort) ||
-        payload.meterPort !== Number(state.config.meterPort) ||
-        payload.webPort !== Number(state.config.webPort);
+        payload.mode !== (state.config.mode || 'auto') ||
+        payload.host !== (state.config.host || '');
 
       if (!connChanged) {
         settingsSnapshot = null;
@@ -1315,9 +3004,12 @@
         });
         const data = await resp.json();
         if (data.ok) {
+          state.config = data.config;
+          if (Array.isArray(data.servers)) state.servers = data.servers;
           settingsSnapshot = null;
           $('settings-modal').classList.add('hidden');
-          showToast(tr('toastSettingsSaved', data.config.host));
+          renderDiscoveredServers();
+          showToast(tr('toastSettingsSaved', data.config.host || 'AUTO'));
           state.dspLoaded = false;
         }
       } catch {
@@ -1325,24 +3017,104 @@
       }
     });
 
-    // Keyboard shortcuts
-    window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !$('settings-modal').classList.contains('hidden')) {
-        e.preventDefault();
+    // Shared Back-key handler for both TV remote Back and Desktop Escape
+    function handleBackAction() {
+      if (!$('vol-guard-modal').classList.contains('hidden')) {
+        state.pendingJumpTarget = null;
+        $('vol-guard-modal').classList.add('hidden');
+        return true;
+      }
+      if (!$('server-dropdown').classList.contains('hidden')) {
+        closeServerDropdown();
+        return true;
+      }
+      if (!$('settings-modal').classList.contains('hidden')) {
         cancelSettingsModal();
+        return true;
+      }
+      if ($('playlist-search-wrap') && !$('playlist-search-wrap').classList.contains('hidden')) {
+        state.playlistFilter = '';
+        if ($('playlist-filter-input')) $('playlist-filter-input').value = '';
+        $('playlist-search-wrap').classList.add('hidden');
+        if ($('btn-playlist-search')) $('btn-playlist-search').classList.remove('active');
+        renderPlaylist({ ...state.playlistMeta, items: state.playlist, hqplayerItems: state.hqplayerPlaylist });
+        return true;
+      }
+      if (state.displayMode) {
+        setDisplayMode(false);
+        return true;
+      }
+      return false;
+    }
+
+    if (window.HQP_TV_NAV) {
+      tvNavCtrl = window.HQP_TV_NAV.createTvNavController({
+        onBack: handleBackAction,
+        onVolumeStep: (delta) => stepVolume(delta),
+      });
+    }
+
+    // Keyboard & TV Remote Media Key Shortcuts
+    window.addEventListener('keydown', (e) => {
+      // Hardware Media Keys work in BOTH TV mode and Desktop mode
+      if (e.key === 'MediaPlayPause') {
+        e.preventDefault();
+        sendTransport(state.status?.state === 2 ? 'pause' : 'play');
         return;
       }
-      if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
-      if (e.key === 'ArrowUp') {
+      if (e.key === 'MediaPlay') {
         e.preventDefault();
-        stepVolume(1);
-      } else if (e.key === 'ArrowDown') {
+        sendTransport('play');
+        return;
+      }
+      if (e.key === 'MediaPause') {
         e.preventDefault();
-        stepVolume(-1);
-      } else if (e.key === 'm' || e.key === 'M') {
+        sendTransport('pause');
+        return;
+      }
+      if (e.key === 'MediaStop') {
+        e.preventDefault();
+        sendTransport('stop');
+        return;
+      }
+      if (e.key === 'MediaTrackNext') {
+        e.preventDefault();
+        sendTransport('next');
+        return;
+      }
+      if (e.key === 'MediaTrackPrevious') {
+        e.preventDefault();
+        sendTransport('previous');
+        return;
+      }
+      if (e.key === 'AudioVolumeMute') {
         e.preventDefault();
         $('btn-mute').click();
-      } else if (e.key === ' ') {
+        return;
+      }
+
+      if (e.key === 'Escape') {
+        if (handleBackAction()) {
+          e.preventDefault();
+          return;
+        }
+      }
+      if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
+
+      // In TV mode, ArrowUp/ArrowDown belong to 2D D-Pad spatial navigation (do not hijack volume!)
+      if (!state.tvActive) {
+        if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          stepVolume(1);
+        } else if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          stepVolume(-1);
+        }
+      }
+      if (e.key === 'm' || e.key === 'M') {
+        e.preventDefault();
+        $('btn-mute').click();
+      } else if (e.key === ' ' && !state.tvActive) {
         e.preventDefault();
         sendTransport(state.status?.state === 2 ? 'pause' : 'play');
       }
@@ -1354,7 +3126,14 @@
   clearSpectrograms();
   bindEvents();
   applyLanguage(state.lang);
+  applyTvAndAwakePrefs({ persist: false });
   setMtrMode(localStorage.getItem('hqp_mtr_active') === '1');
+  const urlDisplay = (new URLSearchParams(window.location.search).get('display') || '').toLowerCase();
+  if (urlDisplay === '1' || urlDisplay === 'true') {
+    setDisplayMode(true);
+  } else if (['cover', 'mtr', 'fusion'].includes(urlDisplay)) {
+    setDisplayMode(true, urlDisplay);
+  }
   connectSSE();
   requestAnimationFrame(animateFrame);
 })();

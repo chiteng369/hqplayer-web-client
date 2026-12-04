@@ -3,6 +3,26 @@
 All notable changes to **HQPlayer Dynamic Web Client** are documented in this file.
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-12-04
+
+### Added
+- **Zero-Config LAN Auto-Discovery (`lib/hqplayer-discovery.js`)**: Automatically discovers HQPlayer Embedded & Desktop servers on the LAN via SSDP + parallel `/24` TCP `4321` `<GetInfo/>` probing (`HQP_HOST=auto` default), with an instant top-bar server switcher and manual host override.
+- **Full Native TCP `4321` DSP & Control Suite**: Supports both HQPlayer Embedded and Desktop — Processing Modes, `1x` / `Nx` Filters, Shapers / Dither, Output Rates, Input Sources, Matrix Profiles, Configuration Presets, and engine toggles (`Repeat`, `Shuffle`, `Adaptive Gain`, `Polarity Invert`, `Convolution`).
+- **Auto-Detected LMS Bridge & Interactive Playlist**: Automatically detects LMS HQPlayer Bridge streams for synchronized transport (`Play / Pause / Stop / Next / Previous`), queue preview with `80×80` LRU-cached thumbnails, instant search filter, active track locator, and click-to-play track jumping.
+- **Café TV Wall 3-Mode Full-Bleed Display Mode (`Display / Mtr / Fusion`)**: Edge-to-edge digital-signage layouts (`?display=cover|mtr|fusion`), unified symmetric 2×2 frosted Spec Grid (`Mode / Bitrate / Filter / Shaper`), `UP NEXT` preview card, minimalist Mtr footer bar, and 3.5s idle auto-hide floating toolbar.
+- **Universal Android TV Mode & Dual-Layer Mobile/TV Keep-Awake**: 2D spatial D-Pad remote navigation (`?tv=1`), hardware media keys, OLED anti-burn-in pixel shift, PWA `manifest.json`, and dual-layer wake lock (native `Screen Wake Lock API` + HTTP LAN silent media fallback).
+- **Fluid Wave Progress Bar, Dominant Album Color Extraction & Interactive Seek**:
+  - HiDPI 60 FPS dual-harmonic fluid wave progress bar (`#prog-wave-canvas` & `#disp-wave-canvas`) with pointer drag scrubbing and `POST /api/seek` (LMS JSON-RPC `time` or native HQPlayer `<Seek/>`).
+  - Zero-dependency offscreen Canvas dominant album color extractor dynamically setting `--theme-color`, `--theme-rgb`, `--theme-glow`, and `--theme-soft`.
+  - Custom hollow white-bordered thumb and heavy Gaussian blur album cover backdrop (`blur(56px)`) with dark vignette scrim.
+
+### Fixed
+- **HQPlayer Desktop >1 MB Local Playlists**: Raised `XmlStreamFramer` buffer cap to `32 MB`, decoded embedded Base64 artwork via `/api/cover` and `/api/hqp-thumb`, stripped large blobs from SSE, and prevented stale LMS queues from leaking into local HQPlayer Desktop playback.
+- **16:9 Cover Art Framing & Nest Hub Max (`1280×800`) Ergonomics**: Switched album art to `object-fit: contain`, added viewport-width guardrails for `sm/md/lg` tiers, sticky Settings modal footer actions, and strict `no-store` static cache headers.
+- **Automated Unit Tests**: Expanded test suite to **21 / 21 passing tests**.
+
+---
+
 ## [1.1.0] - 2026-11-30
 
 ### Added

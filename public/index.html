@@ -4,8 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0d1117" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>HQPlayer Dynamic Web Client</title>
-  <link rel="stylesheet" href="/styles.css?v=10" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="stylesheet" href="/styles.css?v=21" />
 </head>
 <body>
   <!-- Dynamic Blurred Cover Art Backdrop -->
@@ -20,14 +24,41 @@
     <header class="topbar glass">
       <div class="topbar-left">
         <span id="conn-dot" class="status-dot offline" data-i18n-title="connStatus"></span>
-        <div class="server-pill">
-          <span id="top-server-name" class="server-name">HQPlayerEmbedded</span>
-          <span id="top-server-meta" class="server-meta" data-i18n="connecting">連線中…</span>
+        <div class="server-picker-wrap">
+          <button type="button" id="btn-server-picker" class="server-picker-btn" data-i18n-title="serverPickerTooltip" aria-expanded="false" aria-haspopup="listbox">
+            <div class="server-pill">
+              <span id="top-server-name" class="server-name">HQPlayerEmbedded</span>
+              <span id="top-server-meta" class="server-meta" data-i18n="connecting">連線中…</span>
+            </div>
+            <svg class="picker-chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+          <div id="server-dropdown" class="server-dropdown glass hidden" role="listbox">
+            <div class="server-dropdown-head">
+              <span data-i18n="discoveredServersTitle">區網探索到的 HQPlayer</span>
+              <span id="dropdown-mode-tag" class="mode-tag">AUTO</span>
+            </div>
+            <div id="server-dropdown-list" class="server-dropdown-list">
+              <div class="server-empty" data-i18n="scanningServers">正在掃描區網…</div>
+            </div>
+            <div class="server-dropdown-actions">
+              <button type="button" id="btn-dropdown-scan" class="chip-btn" data-i18n="btnScanServers">重新掃描</button>
+              <button type="button" id="btn-dropdown-manual" class="chip-btn" data-i18n="btnManualSetup">自訂主機…</button>
+            </div>
+          </div>
         </div>
       </div>
 
       <div class="topbar-right">
         <span id="state-badge" class="state-badge stopped">Stopped</span>
+        <button id="btn-display-mode" class="icon-btn" data-i18n-title="displayModeTitle" title="純展示大畫面模式 (TV / 客廳)" aria-label="Display Mode">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="20" height="14" rx="2"></rect>
+            <path d="M8 20h8"></path>
+            <path d="M12 18v2"></path>
+          </svg>
+        </button>
         <button id="btn-settings" class="icon-btn" data-i18n-title="settingsTitle" aria-label="Settings">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="3"></circle>
@@ -148,8 +179,33 @@
             </div>
           </div>
           <div class="mobile-now-playing">
+            <div class="display-eyebrow">
+              <span id="disp-live-dot" class="disp-live-dot"></span>
+              <span id="disp-eyebrow-text" class="disp-eyebrow-text" data-i18n="dispNowPlaying">NOW PLAYING</span>
+              <span id="disp-clock" class="disp-clock mono"></span>
+            </div>
             <div id="mobile-song" class="mobile-song">—</div>
             <div id="mobile-artist" class="mobile-artist">—</div>
+            <div id="display-album" class="display-album"></div>
+            <div id="display-signal-pills" class="display-signal-pills mono"></div>
+            <div id="display-extra" class="display-extra mono">—</div>
+            <div class="display-progress">
+              <span id="disp-elapsed" class="mono">0:00</span>
+              <div id="disp-prog-track" class="disp-prog-track wave-track">
+                <canvas id="disp-wave-canvas" class="wave-canvas"></canvas>
+                <div id="disp-prog-fill" class="disp-prog-fill sr-fill"></div>
+                <div id="disp-prog-thumb" class="progress-thumb disp-thumb"></div>
+              </div>
+              <span id="disp-total" class="mono">0:00</span>
+            </div>
+            <div id="display-upnext" class="display-upnext hidden">
+              <img id="disp-upnext-thumb" class="disp-upnext-thumb hidden" alt="" />
+              <div class="disp-upnext-info">
+                <span class="disp-upnext-label" data-i18n="dispUpNext">UP NEXT</span>
+                <span id="disp-upnext-title" class="disp-upnext-title">—</span>
+                <span id="disp-upnext-artist" class="disp-upnext-artist"></span>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -193,6 +249,17 @@
             </div>
           </div>
         </div>
+
+        <!-- Minimalist Café Footer Strip shown ONLY in Fullscreen Mtr Display Mode -->
+        <div id="display-mtr-bar" class="display-mtr-bar glass">
+          <img id="disp-mtr-cover" class="disp-mtr-cover hidden" alt="" />
+          <div class="disp-mtr-meta">
+            <div id="disp-mtr-title" class="disp-mtr-title">—</div>
+            <div id="disp-mtr-artist" class="disp-mtr-artist">—</div>
+          </div>
+          <div id="disp-mtr-signal" class="disp-mtr-signal mono"></div>
+          <div id="disp-mtr-time" class="disp-mtr-time mono">0:00 / 0:00</div>
+        </div>
       </section>
 
       <!-- Right Sidebar: Playlist & Quick DSP Tabs -->
@@ -203,16 +270,75 @@
         </div>
 
         <div id="tab-playlist" class="tab-content active">
-          <ul id="playlist-list" class="playlist-list">
-            <li class="playlist-empty" data-i18n="playlistEmpty">目前沒有曲目</li>
-          </ul>
+          <div id="playlist-meta-bar" class="playlist-meta-bar hidden">
+            <div class="playlist-source-left">
+              <span id="playlist-source-badge" class="source-pill">LMS</span>
+              <span id="playlist-source-name" class="playlist-source-name" title=""></span>
+            </div>
+            <div class="playlist-source-actions">
+              <button type="button" id="btn-playlist-locate" class="pl-count-btn mono" title="定位目前播放曲目" data-i18n-title="plLocateTooltip">0 / 0</button>
+              <button type="button" id="btn-playlist-search" class="pl-icon-btn" title="篩選播放清單" data-i18n-title="plSearchTooltip" aria-label="Filter playlist">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="M20 20l-3.8-3.8" />
+                </svg>
+              </button>
+              <button type="button" id="btn-playlist-refresh" class="pl-icon-btn" title="重新整理清單" data-i18n-title="plRefreshTooltip" aria-label="Refresh playlist">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                  <path d="M21 3v6h-6" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div id="playlist-search-wrap" class="playlist-search-wrap hidden">
+            <input type="search" id="playlist-filter-input" class="pl-search-input" placeholder="篩選歌名、演出者、專輯…" autocomplete="off" />
+          </div>
+
+          <div id="playlist-scroll" class="playlist-scroll">
+            <ul id="playlist-list" class="playlist-list">
+              <li class="playlist-empty" data-i18n="playlistEmpty">目前沒有曲目</li>
+            </ul>
+          </div>
+
+          <div id="playlist-footer" class="playlist-footer hidden">
+            <span id="playlist-footer-summary" class="mono"></span>
+            <span id="playlist-preview-tag" class="pl-preview-tag" data-i18n="plClickToPlay">點擊切歌</span>
+          </div>
         </div>
 
         <div id="tab-dsp" class="tab-content">
+          <!-- Always-accessible Playback Mode Toggles (Repeat & Shuffle) -->
+          <div class="toggle-grid-2">
+            <button type="button" id="btn-toggle-repeat" class="toggle-pill" data-toggle="repeat">
+              <span data-i18n="tglRepeat">重複</span>
+              <span id="val-toggle-repeat" class="toggle-state mono">OFF</span>
+            </button>
+            <button type="button" id="btn-toggle-random" class="toggle-pill" data-toggle="random">
+              <span data-i18n="tglShuffle">隨機</span>
+              <span id="val-toggle-random" class="toggle-state mono">OFF</span>
+            </button>
+          </div>
+
           <div class="dsp-lock-bar">
             <span id="dsp-lock-status" class="dsp-lock-hint" data-i18n="dspLocked">已鎖定防誤觸</span>
             <button id="btn-dsp-lock" class="chip-btn" data-i18n="dspUnlockBtn">解鎖修改</button>
           </div>
+
+          <!-- Engine Signal Toggles (Adaptive Gain, Polarity Invert, Convolution) -->
+          <div class="toggle-grid-3">
+            <button type="button" id="btn-toggle-adaptive" class="toggle-pill compact" data-toggle="adaptive" disabled>
+              <span data-i18n="tglAdaptive">自適應增益</span>
+            </button>
+            <button type="button" id="btn-toggle-invert" class="toggle-pill compact" data-toggle="invert" disabled>
+              <span data-i18n="tglInvert">反相</span>
+            </button>
+            <button type="button" id="btn-toggle-convolution" class="toggle-pill compact" data-toggle="convolution" disabled>
+              <span data-i18n="tglConvolution">卷積</span>
+            </button>
+          </div>
+
           <form id="dsp-form" class="dsp-form">
             <label class="dsp-field">
               <span data-i18n="dspMode">模式 (Mode)</span>
@@ -227,29 +353,49 @@
               <select id="dsp-filterNx" name="filterNx" disabled></select>
             </label>
             <label class="dsp-field">
-              <span data-i18n="dspShaper">調變器 (Modulator)</span>
+              <span data-i18n="dspShaper">調變器 / Dither</span>
               <select id="dsp-shaper" name="shaper" disabled></select>
             </label>
             <label class="dsp-field">
               <span data-i18n="dspRate">輸出取樣率</span>
               <select id="dsp-samplerate" name="samplerate" disabled></select>
             </label>
+            <label class="dsp-field">
+              <span data-i18n="dspInput">輸入來源 (Input)</span>
+              <select id="dsp-input" name="input" disabled></select>
+            </label>
+            <label class="dsp-field">
+              <span data-i18n="dspMatrix">矩陣 / 混音設定檔 (Matrix)</span>
+              <select id="dsp-matrix" name="matrixProfile" disabled></select>
+            </label>
             <div class="dsp-actions">
               <button type="button" id="btn-dsp-refresh" class="btn-secondary" data-i18n="dspRefresh">重新讀取</button>
               <button type="submit" id="btn-dsp-apply" class="btn-primary" disabled data-i18n="dspApply">套用 DSP</button>
             </div>
           </form>
+
+          <!-- Complete Configuration Presets -->
+          <div class="preset-box">
+            <label class="dsp-field">
+              <span data-i18n="dspPreset">完整設定檔預設集 (Presets)</span>
+              <div class="preset-row">
+                <select id="dsp-preset" disabled></select>
+                <button type="button" id="btn-preset-load" class="btn-secondary preset-btn" disabled data-i18n="btnLoadPreset">載入</button>
+              </div>
+            </label>
+          </div>
         </div>
       </aside>
     </main>
 
     <!-- Bottom Transport, Mtr Switch & Precision Volume Dock -->
     <footer class="dock glass">
-      <!-- Live Smooth Progress Bar -->
+      <!-- Live Smooth Fluid-Wave Progress Bar -->
       <div class="progress-wrap">
         <span id="prog-elapsed" class="prog-time mono">0:00</span>
-        <div class="progress-track">
-          <div id="prog-fill" class="progress-fill"></div>
+        <div id="prog-track" class="progress-track wave-track" role="slider" aria-label="Playback progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+          <canvas id="prog-wave-canvas" class="wave-canvas"></canvas>
+          <div id="prog-fill" class="progress-fill sr-fill"></div>
           <div id="prog-thumb" class="progress-thumb"></div>
         </div>
         <span id="prog-total" class="prog-time mono">0:00</span>
@@ -337,13 +483,23 @@
     <div class="modal-card glass">
       <h3 data-i18n="settingsModalTitle">連線與偏好設定</h3>
       <form id="settings-form" class="settings-form">
-        <label class="dsp-field">
-          <span data-i18n="lblLanguage">介面語言 / Language</span>
-          <select id="set-lang">
-            <option value="zh">繁體中文 (Traditional Chinese)</option>
-            <option value="en">English</option>
-          </select>
-        </label>
+        <div class="settings-grid-2">
+          <label class="dsp-field">
+            <span data-i18n="lblLanguage">介面語言 / Language</span>
+            <select id="set-lang">
+              <option value="zh">繁體中文</option>
+              <option value="en">English</option>
+            </select>
+          </label>
+          <label class="dsp-field">
+            <span data-i18n="lblTvMode">TV 遙控器模式</span>
+            <select id="set-tv-mode">
+              <option value="auto" data-i18n="optTvAuto">自動偵測</option>
+              <option value="on" data-i18n="optTvOn">開啟 (TV)</option>
+              <option value="off" data-i18n="optTvOff">關閉</option>
+            </select>
+          </label>
+        </div>
         <label class="dsp-field">
           <span data-i18n="lblSpecPalette">頻譜色盤 / Spectrogram Palette</span>
           <select id="set-spec-palette">
@@ -398,26 +554,36 @@
         </div>
         <div class="settings-divider"></div>
         <label class="dsp-field">
-          <span data-i18n="lblHost">HQPlayer 主機 IP / Hostname</span>
-          <input type="text" id="set-host" value="127.0.0.1" required />
+          <span data-i18n="lblConnMode">伺服器連線方式</span>
+          <select id="set-conn-mode">
+            <option value="auto" data-i18n="optConnAuto">自動發現區網伺服器</option>
+            <option value="manual" data-i18n="optConnManual">手動自訂主機 IP</option>
+          </select>
         </label>
-        <div class="settings-grid">
-          <label class="dsp-field">
-            <span>Control Port</span>
-            <input type="number" id="set-control-port" value="4321" required />
-          </label>
-          <label class="dsp-field">
-            <span>Meter Port</span>
-            <input type="number" id="set-meter-port" value="4322" required />
-          </label>
-          <label class="dsp-field">
-            <span>Web Port</span>
-            <input type="number" id="set-web-port" value="8088" required />
-          </label>
+        <div id="auto-discover-box" class="dsp-field">
+          <div class="scale-header">
+            <span data-i18n="lblDiscoveredSelect">選擇已發現的 HQPlayer</span>
+            <button type="button" id="btn-scan-servers" class="chip-btn" data-i18n="btnScanServers">重新掃描</button>
+          </div>
+          <select id="set-discovered-host"></select>
+          <div id="discover-status-hint" class="discover-hint" data-i18n="scanningServers">正在掃描區網…</div>
         </div>
+        <label id="manual-host-box" class="dsp-field">
+          <span data-i18n="lblHost">HQPlayer 主機 IP / Hostname</span>
+          <input type="text" id="set-host" value="" placeholder="192.168.1.100" />
+        </label>
         <label class="check-row">
           <input type="checkbox" id="set-vol-guard" checked />
           <span data-i18n="lblVolGuard">單次調升超過 +6 dB 時跳出防暴衝確認</span>
+        </label>
+        <label class="check-row">
+          <input type="checkbox" id="set-keep-awake" checked />
+          <span data-i18n="lblKeepAwake">預覽時保持螢幕常亮（防手機／TV 熄屏）</span>
+          <span id="wakelock-status-pill" class="wl-pill mono"></span>
+        </label>
+        <label class="check-row">
+          <input type="checkbox" id="set-oled-shift" checked />
+          <span data-i18n="lblOledShift">TV 模式啟用 OLED 輕微防烙印像素位移</span>
         </label>
         <div class="modal-actions">
           <button type="button" id="btn-settings-close" class="btn-secondary" data-i18n="btnCancel">取消</button>
@@ -427,10 +593,21 @@
     </div>
   </div>
 
+  <!-- Floating 3-Mode Toolbar for Living-Room Display Mode (Cover / Mtr / Fusion / Exit) -->
+  <div id="display-toolbar" class="display-toolbar hidden" role="toolbar" aria-label="Display Mode Switcher">
+    <button type="button" class="disp-mode-btn" data-display-style="cover" data-i18n="dispModeCover">展示</button>
+    <button type="button" class="disp-mode-btn" data-display-style="mtr" data-i18n="dispModeMtr">Mtr</button>
+    <button type="button" class="disp-mode-btn" data-display-style="fusion" data-i18n="dispModeFusion">融合</button>
+    <span class="disp-toolbar-sep" aria-hidden="true"></span>
+    <button type="button" id="btn-display-exit" class="disp-mode-btn exit" data-i18n="btnExitDisplay">退出 (Esc)</button>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="toast hidden"></div>
 
   <script src="/palettes.js?v=1"></script>
-  <script src="/app.js?v=9"></script>
+  <script src="/wake-lock.js?v=2"></script>
+  <script src="/tv-nav.js?v=1"></script>
+  <script src="/app.js?v=21"></script>
 </body>
 </html>

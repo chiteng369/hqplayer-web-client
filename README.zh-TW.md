@@ -57,8 +57,16 @@
   - 嚴格遵守 HQPlayer 的 `<VolumeRange/>` 上下限（無法超過安全最大值）
   - 支援精密滑桿、`±1 dB` 微調鍵、仿原廠滾輪／拖曳式 dB 轉盤、靜音還原與鍵盤快捷鍵
   - 內建「**單次調升超過 `+6 dB` 跳出確認**」保護，避免手機誤觸滑桿突然暴衝
-- **播放清單與安全上鎖的 DSP 快速切換**
-  - 右側分頁可檢視目前佇列，或解鎖 DSP 分頁切換 `Mode`、`1x Filter`、`Nx Filter`、`Modulator / Shaper` 與 `Output Rate`
+- **免設定區網自動發現與頂部一鍵切換伺服器**
+  - 預設 `HQP_HOST=auto`，開箱即自動探索區網內所有 HQPlayer Embedded 與 Desktop（SSDP ＋ TCP `4321` `<GetInfo/>`），頂部清單可隨時切換或改用手動 IP
+- **動態流體波浪進度條與專輯主色提取（`--theme-color`）**
+  - 60 FPS HiDPI 雙諧波流體波浪進度條，支援滑鼠／觸控拖曳快轉（`POST /api/seek`）、白邊空心滑塊、重度高斯模糊專輯背景與自動擷取封面主色調
+- **咖啡店電視牆 3 模式全螢幕展示 ＋ Android TV 遙控器支援**
+  - 內建滿版「**展示／Mtr／融合**」三種展示模式（`?display=cover|mtr|fusion`），含電子布告欄大字排版、對稱 2×2 規格卡、`接下來 · UP NEXT` 預告與閒置自動隱藏工具列
+  - 支援 Android TV 2D D-Pad 方向鍵導覽（`?tv=1`）、OLED 防烙印微位移與雙層手機／TV 防熄屏常亮（HTTPS 與區網純 HTTP 皆適用）
+- **原生 TCP `4321` 完整 7 大 DSP 控制 ＋ LMS／本地播放清單整合**
+  - 同時支援 Embedded 與 Desktop 的模式、`1x`/`Nx` 濾波器、調變器、輸出取樣率、輸入來源、矩陣設定檔、預設集與重複／隨機／自適應增益／反相／卷積開關
+  - 自動偵測 LMS HQPlayer Bridge 串流，提供縮圖清單預覽、快速搜尋與點擊切歌；同步支援 HQPlayer Desktop 超過 1 MB 之本地清單與內嵌封面解碼
 - **桌面大中小自適應、行動裝置最佳化與雙語介面**
   - 桌面版隨視窗大小自動切換 **小／中／大** 三段比例，亦可於右上角齒輪（**⚙**）手動設定 **桌面版面**、**文字大小（小／中／大）** 與 **介面比例（`75% ～ 130%`＋一鍵重設）**
   - 手機螢幕（`≤ 780px`）自動切為居中單欄排版，第一屏即可操作封面／並排雙聲道 `Mtr` 與完整播控音量
@@ -103,12 +111,12 @@ docker compose up -d --build
 
 ### 方式二：Synology DSM（Container Manager 圖形化部署）
 
-1. 前往 [GitHub Releases](https://github.com/chiteng369/hqplayer-web-client/releases) 下載 `hqplayer-web-client-v1.1.0-docker.zip`。
+1. 前往 [GitHub Releases](https://github.com/chiteng369/hqplayer-web-client/releases) 下載 `hqplayer-web-client-v1.2.0-docker.zip`。
 2. 打開 DSM **File Station**，在 `/docker` 下建立 `hqplayer-web-client` 資料夾，上傳 ZIP 後按右鍵選「**解壓縮 → 解壓縮到此處**」。
 3. 打開 **Container Manager → 專案（Project）→ 新增（Create）**：
    - **路徑**：選擇 `/docker/hqplayer-web-client`
    - **來源**：選用現有的 `docker-compose.yml` → 下一步建置並啟動
-4. 開啟 `http://<NAS-IP>:8089/`，點右上角齒輪（**⚙**）輸入你的 HQPlayer 主機 IP 並儲存即可。
+4. 開啟 `http://<NAS-IP>:8089/` 即可自動探索並連線區網 HQPlayer（`HQP_HOST=auto`），亦可點右上角齒輪（**⚙**）改為手動主機 IP。
 
 ### 方式三：本機 Node.js 直接啟動（Windows / macOS / Linux）
 
@@ -128,7 +136,7 @@ HQP_HOST=192.168.1.100 node server.js
 | :--- | :--- | :--- |
 | `PORT` | `8089` | 網頁伺服器監聽埠號 |
 | `BIND_HOST` | `0.0.0.0` | 綁定網卡位址 |
-| `HQP_HOST` | `127.0.0.1` | HQPlayer 主機 IP 或主機名稱（亦可在網頁齒輪中即時修改） |
+| `HQP_HOST` | `auto` | 預設 `auto` 自動發現區網伺服器，或指定固定 HQPlayer IP／主機名稱（亦可在網頁齒輪中修改） |
 | `HQP_CONTROL_PORT` | `4321` | HQPlayer XML 控制 API TCP 埠號 |
 | `HQP_METER_PORT` | `4322` | HQPlayer 二進位電平與 FFT 串流 TCP 埠號 |
 | `HQP_WEB_PORT` | `8088` | HQPlayer Embedded 內建網頁埠號（用於封面代理與 DSP 清單） |
