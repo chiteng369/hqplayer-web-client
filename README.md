@@ -68,7 +68,7 @@ Open `http://<server-ip>:8089/` from any desktop, phone, tablet, or TV browser o
 
 ### 2. Synology DSM (Container Manager)
 
-1. Download `hqplayer-web-client-v1.2.1-docker.zip` from [Releases](https://github.com/chiteng369/hqplayer-web-client/releases).
+1. Download `hqplayer-web-client-v1.2.2-docker.zip` from [Releases](https://github.com/chiteng369/hqplayer-web-client/releases).
 2. Extract it into `/docker/hqplayer-web-client/` in **File Station**.
 3. Open **Container Manager → Project → Create**, point to `/docker/hqplayer-web-client`, and build using `docker-compose.yml`.
 4. Visit `http://<NAS-IP>:8089/` — your HQPlayer servers are discovered automatically.

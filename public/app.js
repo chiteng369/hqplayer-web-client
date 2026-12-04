@@ -1594,6 +1594,37 @@
     }
   }
 
+  function resolveTrackLength(st) {
+    if (!st || st.state === 0) return 0;
+    if (st.length > 0) return st.length;
+
+    const stSong = String(st.metadata?.song || '').trim();
+    const stUri = st.metadata?.uri || '';
+
+    // 1. LMS active track fallback (e.g. Spotify/Qobuz/Tidal chunked FLAC stream where HQPlayer reports length=0)
+    if (state.playlistMeta?.source === 'lms' && Array.isArray(state.playlist) && state.playlist.length > 0) {
+      const activeIdx = state.playlistMeta.activeIndex;
+      const byIdx = activeIdx >= 0 ? state.playlist.find((it) => it.index === activeIdx) : null;
+      if (byIdx && byIdx.length > 0 && (!stSong || !byIdx.song || byIdx.song === stSong)) {
+        return byIdx.length;
+      }
+      if (stSong) {
+        const bySong = state.playlist.find((it) => it.song === stSong && it.length > 0);
+        if (bySong) return bySong.length;
+      }
+    }
+
+    // 2. Native HQPlayer playlist fallback
+    if (Array.isArray(state.hqplayerPlaylist) && state.hqplayerPlaylist.length > 0) {
+      const byUri = stUri ? state.hqplayerPlaylist.find((it) => it.uri === stUri && it.length > 0) : null;
+      if (byUri) return byUri.length;
+      const byTrack = st.track > 0 ? state.hqplayerPlaylist.find((it) => it.index === st.track && it.length > 0) : null;
+      if (byTrack) return byTrack.length;
+    }
+
+    return 0;
+  }
+
   function applyProgressVisuals(pct, previewSec = null) {
     const clamped = Math.max(0, Math.min(100, pct));
     $('prog-fill').style.width = `${clamped}%`;
@@ -1605,7 +1636,7 @@
     if ($('disp-prog-track')) $('disp-prog-track').setAttribute('aria-valuenow', String(Math.round(clamped)));
 
     if (previewSec !== null && state.status) {
-      const len = state.status.length || 0;
+      const len = resolveTrackLength(state.status);
       const elapsedStr = fmtSec(previewSec);
       const totalStr = fmtSec(len);
       const remainStr = `-${fmtSec(Math.max(0, len - previewSec))}`;
@@ -1619,7 +1650,7 @@
   }
 
   async function commitSeek(pct) {
-    const len = state.status?.length || 0;
+    const len = resolveTrackLength(state.status);
     if (!(len > 0)) return;
     const clampedPct = Math.max(0, Math.min(100, pct));
     const targetSec = Math.round((clampedPct / 100) * len);
@@ -1652,7 +1683,7 @@
 
     trackEl.addEventListener('pointerdown', (e) => {
       if (e.button !== 0 && e.pointerType === 'mouse') return;
-      const len = state.status?.length || 0;
+      const len = resolveTrackLength(state.status);
       if (!(len > 0)) return;
       e.preventDefault();
       trackEl.setPointerCapture(e.pointerId);
@@ -1665,7 +1696,7 @@
 
     trackEl.addEventListener('pointermove', (e) => {
       if (!state.isDraggingProgress || !trackEl.classList.contains('dragging')) return;
-      const len = state.status?.length || 0;
+      const len = resolveTrackLength(state.status);
       const pct = calcPct(e.clientX);
       state.dragProgressPct = pct;
       applyProgressVisuals(pct, (pct / 100) * len);
@@ -1690,7 +1721,7 @@
     trackEl.addEventListener('pointercancel', (e) => finishDrag(e, false));
 
     trackEl.addEventListener('keydown', (e) => {
-      const len = state.status?.length || 0;
+      const len = resolveTrackLength(state.status);
       if (!(len > 0)) return;
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
         e.preventDefault();
@@ -1971,7 +2002,7 @@
     if (Date.now() - state.lastSeekTs < 900) return;
 
     let pos = st.position || 0;
-    const len = st.length || 0;
+    const len = resolveTrackLength(st);
     if (st.state === 2 && st.timestamp) {
       const elapsedSinceTick = (Date.now() - st.timestamp) / 1000;
       pos = Math.min(len > 0 ? len : pos + elapsedSinceTick, pos + Math.min(elapsedSinceTick, 2.5));
@@ -2127,6 +2158,7 @@
     }
 
     renderTrackCounter(state.status);
+    renderClock(state.status);
     renderDisplayUpNext();
 
     const ul = $('playlist-list');

@@ -4,6 +4,18 @@ All notable changes to **HQPlayer Dynamic Web Client** are documented below in *
 
 ---
 
+## [1.2.2] - 2026-12-04
+
+### English
+- **LMS Streaming Duration & Post-Seek Sync**: Automatically resolves total track duration (`duration`) and post-seek elapsed time from LMS for Spotify / Qobuz / Tidal chunked streams where HQPlayer reports `0:00`.
+- **Native HQPlayer Desktop & Embedded Seek Fix**: Fixed native TCP `4321` seek XML attribute to `<Seek position="..."/>`, enabling instant drag-to-seek and arrow-key scrubbing on HQPlayer Desktop 6.x & Embedded local playlists.
+
+### 繁體中文
+- **LMS 串流總曲長與快轉時間同步**：針對 Spotify／Qobuz／Tidal 等即時轉檔串流在 HQPlayer 回報 `0:00` 的情境，自動由 LMS 補齊完整曲長與快轉後已播進度，讓流體波浪進度條與拖曳快轉完整運作。
+- **修正原生 HQPlayer Desktop／Embedded 拖曳快轉**：修正 TCP `4321` 原生快轉 XML 屬性為 `<Seek position="..."/>`，完整支援 HQPlayer Desktop 6.x 與 Embedded 本地清單即時調整進度。
+
+---
+
 ## [1.2.1] - 2026-12-04
 
 ### English

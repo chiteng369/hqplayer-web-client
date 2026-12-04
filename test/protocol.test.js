@@ -7,6 +7,7 @@ const http = require('node:http');
 const { XmlStreamFramer, parseXmlDocument, parseWebDspOptions } = require('../lib/xml-parser');
 const {
   normalizeStatus,
+  enrichStatusTiming,
   normalizePlaylist,
   normalizeEngineState,
   formatRateLabel,
@@ -667,7 +668,7 @@ test('HQPlayerControl.seek routes LMS bridge via JSON-RPC time and native HQPlay
     assert.equal(rLms.seconds, 125);
     assert.deepEqual(lmsCommands, [['00:11:22:33:44:66', ['time', '125']]]);
 
-    // Native HQPlayer multi-track queue seeks via TCP <Seek value="42"/>
+    // Native HQPlayer multi-track queue seeks via TCP <Seek position="42"/>
     ctrl.cachedStatus = { state: 2, tracksTotal: 19, metadata: { uri: 'file:///music/1.mp3' } };
     const sent = [];
     ctrl.sendCommand = async (tag, attrs) => {
@@ -678,8 +679,90 @@ test('HQPlayerControl.seek routes LMS bridge via JSON-RPC time and native HQPlay
     assert.equal(rNative.ok, true);
     assert.equal(rNative.via, 'hqplayer');
     assert.equal(rNative.seconds, 42);
-    assert.deepEqual(sent, [{ tag: 'Seek', attrs: { value: 42 } }]);
+    assert.deepEqual(sent, [{ tag: 'Seek', attrs: { position: 42 } }]);
   } finally {
     await new Promise((r) => mockLms.close(r));
   }
+});
+
+test('enrichStatusTiming resolves 0:00 duration and post-seek position for LMS Spotify chunked streams', () => {
+  const now = Date.now();
+  const baseLmsStatus = {
+    state: 2,
+    track: 1,
+    tracksTotal: 1,
+    position: 113,
+    length: 0,
+    min: 1,
+    sec: 53,
+    totalMin: 0,
+    totalSec: 0,
+    timestamp: now,
+    metadata: {
+      song: 'Reckoner',
+      artist: 'Radiohead',
+      album: 'In Rainbows',
+      uri: 'http://192.0.2.30:9000/hqp/00-11-22-33-44-66/1.flac',
+    },
+  };
+
+  // 1. Resolve missing duration from LMS active playlist item (4:50 = 290s)
+  const enriched = enrichStatusTiming(baseLmsStatus, {
+    lmsPlaylist: {
+      source: 'lms',
+      activeIndex: 0,
+      duration: 290,
+      items: [{ index: 0, song: 'Reckoner', length: 290 }],
+    },
+  });
+  assert.equal(enriched.length, 290);
+  assert.equal(enriched.totalMin, 4);
+  assert.equal(enriched.totalSec, 50);
+  assert.equal(enriched.position, 113);
+
+  // 2. Post-seek anchor keeps elapsed position aligned when HQPlayer resets chunked HTTP stream counter to 0
+  const postSeek = enrichStatusTiming(
+    { ...baseLmsStatus, position: 8 },
+    {
+      lmsPlaylist: {
+        source: 'lms',
+        activeIndex: 0,
+        items: [{ index: 0, song: 'Reckoner', length: 290 }],
+      },
+      lmsSeekAnchor: { targetSec: 150, song: 'Reckoner', ts: now - 8000 },
+    }
+  );
+  assert.equal(postSeek.length, 290);
+  assert.equal(postSeek.position, 158);
+  assert.equal(postSeek.min, 2);
+  assert.equal(postSeek.sec, 38);
+
+  // 3. External LMS seek (e.g. Material Skin) syncs from lmsTiming.time
+  const externalSeek = enrichStatusTiming(
+    { ...baseLmsStatus, position: 5 },
+    {
+      lmsTiming: { duration: 290, time: 141, ts: now - 2000 },
+    }
+  );
+  assert.equal(externalSeek.length, 290);
+  assert.ok(externalSeek.position >= 142.5 && externalSeek.position <= 143.5);
+
+  // 4. Native HQPlayer track with authoritative length > 0 stays untouched
+  const nativeOk = {
+    state: 2,
+    track: 1,
+    tracksTotal: 5,
+    position: 45,
+    length: 253,
+    timestamp: now,
+    metadata: { song: 'Local Song', uri: 'file:///music/local.flac' },
+  };
+  assert.equal(enrichStatusTiming(nativeOk, {}), nativeOk);
+
+  // 5. Native HQPlayer track with length=0 falls back to matching PlaylistItem length
+  const nativeZero = { ...nativeOk, length: 0 };
+  const nativeFixed = enrichStatusTiming(nativeZero, {
+    hqpPlaylist: [{ index: 1, uri: 'file:///music/local.flac', length: 253 }],
+  });
+  assert.equal(nativeFixed.length, 253);
 });

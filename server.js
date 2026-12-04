@@ -138,6 +138,9 @@ function refreshPlaylistNow() {
     const payload = buildPlaylistPayload(hqpItems, lmsData);
     lastPlaylistPayload = payload;
     broadcast('playlist', payload);
+    if (control.cachedStatus) {
+      broadcast('status', control.getEnrichedStatus(control.cachedStatus));
+    }
     return payload;
   })().finally(() => {
     playlistRefreshPromise = null;
@@ -256,7 +259,7 @@ control.on('connection', async (info) => {
       lastTrackKey = getTrackKey(status);
       broadcast('info', serverInfo);
       broadcast('volumeRange', volumeRange);
-      broadcast('status', status);
+      broadcast('status', control.getEnrichedStatus(status));
       if (engineState) broadcast('engineState', engineState);
 
       // Resolve LMS playlist after status has populated cachedStatus & LMS bridge info
@@ -264,6 +267,9 @@ control.on('connection', async (info) => {
       const playlistPayload = buildPlaylistPayload(hqpPlaylist, lmsData);
       lastPlaylistPayload = playlistPayload;
       broadcast('playlist', playlistPayload);
+      if (lmsData) {
+        broadcast('status', control.getEnrichedStatus(status));
+      }
     } catch (err) {
       broadcast('notice', { level: 'warn', message: err.message });
     }
@@ -273,7 +279,7 @@ control.on('connection', async (info) => {
 });
 
 control.on('status', (status) => {
-  broadcast('status', status);
+  broadcast('status', control.getEnrichedStatus(status));
   // Automatically refresh playlist & volume range on any track, URI, song, or transport change
   const nextKey = getTrackKey(status);
   if (nextKey !== lastTrackKey) {
@@ -725,7 +731,7 @@ async function handleRequest(req, res) {
       sendToOne('connection', { connected: control.connected, host: config.host, port: config.controlPort });
       if (control.cachedInfo) sendToOne('info', control.cachedInfo);
       if (control.cachedVolumeRange) sendToOne('volumeRange', control.cachedVolumeRange);
-      if (control.cachedStatus) sendToOne('status', control.cachedStatus);
+      if (control.cachedStatus) sendToOne('status', control.getEnrichedStatus(control.cachedStatus));
       if (lastPlaylistPayload) {
         sendToOne('playlist', lastPlaylistPayload);
       } else if (control.cachedPlaylist) {
@@ -745,12 +751,13 @@ async function handleRequest(req, res) {
           .then(async ([info, vr, st, hqpPl, es]) => {
             sendToOne('info', info);
             sendToOne('volumeRange', vr);
-            sendToOne('status', st);
+            sendToOne('status', control.getEnrichedStatus(st));
             if (es) sendToOne('engineState', es);
             const lmsData = await control.getLmsPlaylist().catch(() => null);
             const plPayload = buildPlaylistPayload(hqpPl, lmsData);
             lastPlaylistPayload = plPayload;
             sendToOne('playlist', plPayload);
+            if (lmsData) sendToOne('status', control.getEnrichedStatus(st));
           })
           .catch(() => {});
       }
@@ -843,7 +850,7 @@ async function handleRequest(req, res) {
         control.getStatus(),
         control.getPlaylist(),
       ]);
-      sendJson(res, 200, { ok: true, config, info, volumeRange, status, playlist });
+      sendJson(res, 200, { ok: true, config, info, volumeRange, status: control.getEnrichedStatus(status), playlist });
       if (sseClients.size === 0) setTimeout(stopActivePollingIfIdle, 2000);
       return;
     }
@@ -895,8 +902,21 @@ async function handleRequest(req, res) {
       }
       const result = await control.seek(sec);
       if (result.ok && control.connected) {
-        setTimeout(() => control.getStatus().catch(() => {}), 180);
-        setTimeout(() => control.getStatus().catch(() => {}), 650);
+        const syncAfterSeek = () => {
+          control.getStatus().catch(() => {});
+          if (result.via === 'lms') {
+            control
+              .getLmsPlaylistSummary()
+              .then(() => {
+                if (control.cachedStatus) {
+                  broadcast('status', control.getEnrichedStatus(control.cachedStatus));
+                }
+              })
+              .catch(() => {});
+          }
+        };
+        setTimeout(syncAfterSeek, 200);
+        setTimeout(syncAfterSeek, 850);
       }
       sendJson(res, 200, result);
       return;

@@ -68,7 +68,7 @@ docker compose up -d --build
 
 ### 方式二：Synology DSM（Container Manager）
 
-1. 前往 [GitHub Releases](https://github.com/chiteng369/hqplayer-web-client/releases) 下載 `hqplayer-web-client-v1.2.1-docker.zip`。
+1. 前往 [GitHub Releases](https://github.com/chiteng369/hqplayer-web-client/releases) 下載 `hqplayer-web-client-v1.2.2-docker.zip`。
 2. 在 **File Station** 解壓縮至 `/docker/hqplayer-web-client/`。
 3. 開啟 **Container Manager → 專案 → 新增**，選擇該路徑並使用 `docker-compose.yml` 建置啟動。
 4. 開啟 `http://<NAS-IP>:8089/` 即可自動探索並連線區網內的 HQPlayer。
