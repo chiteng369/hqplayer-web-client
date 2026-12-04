@@ -491,6 +491,7 @@
     if (state.displayMode) {
       syncCenterViews();
     }
+    invalidateWaveCanvasCache();
   }
 
   let displayIdleTimer = null;
@@ -574,6 +575,7 @@
     if (state.status) renderStatus(state.status);
     renderDisplayUpNext();
     syncCenterViews();
+    invalidateWaveCanvasCache();
     if (state.tvActive && state.displayMode) {
       const activeBtn = document.querySelector(`.disp-mode-btn[data-display-style="${state.displayStyle}"]`);
       if (activeBtn) setTimeout(() => activeBtn.focus(), 40);
@@ -592,6 +594,8 @@
       : false;
 
     if (tvNavCtrl) tvNavCtrl.setActive(state.tvActive);
+    syncSpectrogramCanvasResolution();
+    invalidateWaveCanvasCache();
     if (state.keepAwake) {
       wakeLockCtrl.enable();
     } else {
@@ -636,6 +640,7 @@
     if ($('set-font-size')) $('set-font-size').value = state.fontSize;
     if ($('set-ui-scale')) $('set-ui-scale').value = String(state.uiScale);
     if ($('ui-scale-val')) $('ui-scale-val').textContent = `${state.uiScale}%`;
+    invalidateWaveCanvasCache();
   }
 
   function applySpecPalette(name, { redraw = true, persist = true } = {}) {
@@ -998,6 +1003,26 @@
   // Reusable 1px-wide column buffers + raw FFT history ring buffer for instant full-waterfall palette repaint
   const specColCache = {};
   const specHistory = {};
+  const specPendingCols = {};
+
+  function syncSpectrogramCanvasResolution() {
+    // TV SoC GPUs benefit massively (~4.6x less pixel blit bandwidth) from a crisp 300x384 waterfall buffer
+    const targetW = state.tvActive ? 300 : 520;
+    const targetH = state.tvActive ? 384 : 1025;
+    let changed = false;
+    for (const id of ['spec-ch0', 'spec-ch1']) {
+      const c = $(id);
+      if (!c) continue;
+      if (c.width !== targetW || c.height !== targetH) {
+        c.width = targetW;
+        c.height = targetH;
+        delete specColCache[id];
+        delete specPendingCols[id];
+        changed = true;
+      }
+    }
+    if (changed) redrawAllSpectrograms();
+  }
 
   function getSpecHistory(canvasId, width) {
     let hist = specHistory[canvasId];
@@ -1008,12 +1033,12 @@
     return hist;
   }
 
-  function paintColumnPixels(data, H, specBytes, lut) {
+  function paintColumnPixels(data, H, specBytes, lut, colIdx = 0, strideCols = 1) {
     const numBins = specBytes.length;
     if (numBins === H) {
       for (let y = 0; y < H; y++) {
         const v = specBytes[H - 1 - y];
-        const p = y * 4;
+        const p = (y * strideCols + colIdx) * 4;
         data[p] = lut[v * 3 + 0];
         data[p + 1] = lut[v * 3 + 1];
         data[p + 2] = lut[v * 3 + 2];
@@ -1023,7 +1048,7 @@
       for (let y = 0; y < H; y++) {
         const binIdx = Math.min(numBins - 1, Math.floor(((H - 1 - y) / H) * numBins));
         const v = specBytes[binIdx];
-        const p = y * 4;
+        const p = (y * strideCols + colIdx) * 4;
         data[p] = lut[v * 3 + 0];
         data[p + 1] = lut[v * 3 + 1];
         data[p + 2] = lut[v * 3 + 2];
@@ -1035,7 +1060,6 @@
   function pushSpectrogramColumn(canvasId, specBytes) {
     const canvas = $(canvasId);
     if (!canvas || !specBytes || specBytes.length === 0) return;
-    const ctx = canvas.getContext('2d');
     const W = canvas.width;
     const H = canvas.height;
 
@@ -1044,15 +1068,42 @@
     hist.head = (hist.head + 1) % W;
     if (hist.count < W) hist.count++;
 
+    // On Android TV, batch 2 FFT columns per canvas shift (~21 blits/sec instead of 43) for silky smoothness
+    if (state.tvActive) {
+      let pending = specPendingCols[canvasId];
+      if (!pending) {
+        pending = [];
+        specPendingCols[canvasId] = pending;
+      }
+      pending.push(specBytes);
+      if (pending.length < 2) return;
+
+      const batchN = pending.length;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(canvas, batchN, 0, W - batchN, H, 0, 0, W - batchN, H);
+      let batchImg = specColCache[canvasId];
+      if (!batchImg || batchImg.width !== batchN || batchImg.height !== H) {
+        batchImg = ctx.createImageData(batchN, H);
+        specColCache[canvasId] = batchImg;
+      }
+      for (let c = 0; c < batchN; c++) {
+        paintColumnPixels(batchImg.data, H, pending[c], activeLut, c, batchN);
+      }
+      ctx.putImageData(batchImg, W - batchN, 0);
+      pending.length = 0;
+      return;
+    }
+
+    const ctx = canvas.getContext('2d');
     // Shift waterfall left by exactly 1 crisp pixel per native HQPlayer FFT frame
     ctx.drawImage(canvas, 1, 0, W - 1, H, 0, 0, W - 1, H);
 
     let colImg = specColCache[canvasId];
-    if (!colImg || colImg.height !== H) {
+    if (!colImg || colImg.width !== 1 || colImg.height !== H) {
       colImg = ctx.createImageData(1, H);
       specColCache[canvasId] = colImg;
     }
-    paintColumnPixels(colImg.data, H, specBytes, activeLut);
+    paintColumnPixels(colImg.data, H, specBytes, activeLut, 0, 1);
     ctx.putImageData(colImg, W - 1, 0);
   }
 
@@ -1277,15 +1328,115 @@
     state.themeRgbTarget = [r, g, b];
   }
 
+  // Cached logical dimensions for wave canvases (avoids forced layout reflow inside 60fps rAF)
+  const waveCanvasSizeCache = {};
+  let waveLastDrawTs = 0;
+  let tvBackdropCanvas = null;
+  let tvBackdropCtx = null;
+
+  function invalidateWaveCanvasCache() {
+    delete waveCanvasSizeCache['prog-wave-canvas'];
+    delete waveCanvasSizeCache['disp-wave-canvas'];
+  }
+
+  function getWaveCanvasLogicalSize(canvasId, canvas) {
+    let sz = waveCanvasSizeCache[canvasId];
+    if (!sz || sz.w < 8 || sz.h < 4) {
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width < 8 || rect.height < 4) return null;
+      sz = { w: rect.width, h: rect.height };
+      waveCanvasSizeCache[canvasId] = sz;
+    }
+    return sz;
+  }
+
+  let tvBackdropStageA = null;
+  let tvBackdropStageB = null;
+
+  function buildPreblurredBackdropUrl(img) {
+    try {
+      if (!img || !img.naturalWidth || !img.naturalHeight) return '';
+      // Multi-stage mipmap downscale -> smooth upscale -> lossless 16:9 PNG:
+      // Works on 100% of Android TV WebViews (even without ctx.filter), eliminates JPEG 8x8 blocks,
+      // and dissolves album artwork completely into a silky edge-to-edge ambient wash with 0 hard edges!
+      if (!tvBackdropStageA) {
+        tvBackdropStageA = document.createElement('canvas');
+        tvBackdropStageA.width = 16;
+        tvBackdropStageA.height = 9;
+      }
+      if (!tvBackdropStageB) {
+        tvBackdropStageB = document.createElement('canvas');
+        tvBackdropStageB.width = 48;
+        tvBackdropStageB.height = 27;
+      }
+      if (!tvBackdropCanvas) {
+        tvBackdropCanvas = document.createElement('canvas');
+        tvBackdropCanvas.width = 160;
+        tvBackdropCanvas.height = 90;
+        tvBackdropCtx = tvBackdropCanvas.getContext('2d');
+      }
+      const ctxA = tvBackdropStageA.getContext('2d');
+      const ctxB = tvBackdropStageB.getContext('2d');
+      if (!ctxA || !ctxB || !tvBackdropCtx) return '';
+
+      // Cover-crop source image into 16:9 tiny mipmap (dissolves all sharp shapes/objects into soft light)
+      const iw = img.naturalWidth;
+      const ih = img.naturalHeight;
+      const targetRatio = 16 / 9;
+      const srcRatio = iw / ih;
+      let sx = 0, sy = 0, sw = iw, sh = ih;
+      if (srcRatio > targetRatio) {
+        sw = ih * targetRatio;
+        sx = (iw - sw) / 2;
+      } else {
+        sh = iw / targetRatio;
+        sy = (ih - sh) / 2;
+      }
+
+      ctxA.imageSmoothingEnabled = true;
+      ctxA.imageSmoothingQuality = 'high';
+      ctxA.clearRect(0, 0, 16, 9);
+      ctxA.drawImage(img, sx, sy, sw, sh, 0, 0, 16, 9);
+
+      ctxB.imageSmoothingEnabled = true;
+      ctxB.imageSmoothingQuality = 'high';
+      ctxB.clearRect(0, 0, 48, 27);
+      ctxB.drawImage(tvBackdropStageA, 0, 0, 48, 27);
+
+      tvBackdropCtx.save();
+      tvBackdropCtx.imageSmoothingEnabled = true;
+      tvBackdropCtx.imageSmoothingQuality = 'high';
+      tvBackdropCtx.clearRect(0, 0, 160, 90);
+      // Slight overscan + optional soft filter + darkened saturation for lush atmospheric glow
+      if ('filter' in tvBackdropCtx) {
+        tvBackdropCtx.filter = 'blur(8px) saturate(1.42) brightness(0.54)';
+      }
+      tvBackdropCtx.drawImage(tvBackdropStageB, -16, -9, 192, 108);
+      tvBackdropCtx.restore();
+
+      // Subtle dark ambient vignette baked in so corners blend seamlessly into the TV bezel
+      const vig = tvBackdropCtx.createRadialGradient(80, 36, 12, 80, 45, 98);
+      vig.addColorStop(0, 'rgba(6, 9, 14, 0.08)');
+      vig.addColorStop(1, 'rgba(5, 8, 13, 0.56)');
+      tvBackdropCtx.fillStyle = vig;
+      tvBackdropCtx.fillRect(0, 0, 160, 90);
+
+      return tvBackdropCanvas.toDataURL('image/png');
+    } catch {
+      return '';
+    }
+  }
+
   function drawWaveProgressBar(canvasId, pct, ampFactor, phase, isDisplay) {
     const canvas = $(canvasId);
     if (!canvas) return;
-    const rect = canvas.getBoundingClientRect();
-    if (rect.width < 8 || rect.height < 4) return;
+    const sz = getWaveCanvasLogicalSize(canvasId, canvas);
+    if (!sz) return;
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const targetW = Math.round(rect.width * dpr);
-    const targetH = Math.round(rect.height * dpr);
+    const isTv = !!state.tvActive;
+    const dpr = isTv ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+    const targetW = Math.round(sz.w * dpr);
+    const targetH = Math.round(sz.h * dpr);
     if (canvas.width !== targetW || canvas.height !== targetH) {
       canvas.width = targetW;
       canvas.height = targetH;
@@ -1295,102 +1446,117 @@
     if (!ctx) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const W = rect.width;
-    const H = rect.height;
-    const midY = H / 2;
+    // Canvas bleeds 8px left/right and 10px top/bottom outside the track (CSS inset: -10px -8px)
+    // so glowing waves, crests, and rounded caps NEVER collide with a hard rectangular edge!
+    const padX = 8;
+    const padY = 10;
+    const fullW = sz.w;
+    const fullH = sz.h;
+    const W = Math.max(8, fullW - padX * 2);
+    const trackH = Math.max(8, fullH - padY * 2);
+    const midY = fullH / 2;
     const clampedPct = Math.max(0, Math.min(100, pct));
     const thumbX = (clampedPct / 100) * W;
 
-    ctx.clearRect(0, 0, W, H);
+    ctx.clearRect(0, 0, fullW, fullH);
 
     const [r, g, b] = state.themeRgb.map((v) => Math.round(v));
-    const baseLineW = isDisplay ? 4.0 : 3.2;
+    const baseLineW = isDisplay ? 2.2 : 2.0;
 
-    // 1. Unplayed right track (thumbX -> W)
+    // 1. Slim unplayed right track (thumbX -> W)
     if (thumbX < W - 1) {
       ctx.beginPath();
-      ctx.moveTo(Math.max(0, thumbX), midY);
-      ctx.lineTo(W, midY);
+      ctx.moveTo(padX + Math.max(0, thumbX), midY);
+      ctx.lineTo(padX + W, midY);
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
       ctx.lineWidth = baseLineW;
       ctx.lineCap = 'round';
       ctx.stroke();
     }
 
-    // 2. Played left fluid/wave track (0 -> thumbX)
+    // 2. Slim, refined played fluid wave track (0 -> thumbX)
     if (thumbX > 1.5) {
-      // Adapt wavelength & amplitude smoothly so wide desktop bars look as lush and liquid as mobile
       const wavelength = isDisplay
-        ? Math.max(46, Math.min(68, W * 0.085))
-        : Math.max(36, Math.min(66, W * 0.048));
+        ? Math.max(40, Math.min(58, W * 0.08))
+        : Math.max(34, Math.min(58, W * 0.045));
       const freq1 = (Math.PI * 2) / wavelength;
       const freq2 = freq1 * 1.92;
-      const maxAmp = (isDisplay ? Math.min(9.5, H * 0.30) : Math.min(7.8, Math.max(5.4, H * 0.28))) * ampFactor;
-      const step = 2;
+      const maxAmp = Math.min(isDisplay ? 4.0 : 3.4, Math.max(2.0, trackH * 0.26)) * ampFactor;
+      const step = isTv ? 4 : 2.5;
       const pts = [];
-      const counterPts = [];
+      const counterPts = isTv ? null : [];
 
       for (let x = 0; x <= thumbX; x += step) {
         const px = Math.min(x, thumbX);
-        const envLeft = Math.min(1, px / 20);
-        const envRight = Math.min(1, (thumbX - px) / 16);
+        const envLeft = Math.min(1, px / 18);
+        const envRight = Math.min(1, (thumbX - px) / 14);
         const env = envLeft * envRight;
-        const primary = Math.sin(px * freq1 - phase) + 0.30 * Math.sin(px * freq2 + phase * 0.65);
-        const secondary = Math.sin(px * (freq1 * 1.16) - phase * 1.35 + 2.15);
-        pts.push([px, midY + primary * maxAmp * env * 0.88]);
-        counterPts.push([px, midY + secondary * maxAmp * env * 0.68]);
+        const primary = Math.sin(px * freq1 - phase) + 0.28 * Math.sin(px * freq2 + phase * 0.65);
+        pts.push([padX + px, midY + primary * maxAmp * env * 0.85]);
+        if (counterPts) {
+          const secondary = Math.sin(px * (freq1 * 1.15) - phase * 1.32 + 2.1);
+          counterPts.push([padX + px, midY + secondary * maxAmp * env * 0.52]);
+        }
         if (px === thumbX) break;
       }
-      if (pts.length === 0 || pts[pts.length - 1][0] < thumbX) {
-        pts.push([thumbX, midY]);
-        counterPts.push([thumbX, midY]);
+      if (pts.length === 0 || pts[pts.length - 1][0] < padX + thumbX) {
+        pts.push([padX + thumbX, midY]);
+        if (counterPts) counterPts.push([padX + thumbX, midY]);
       }
 
-      // Layer A: Translucent fluid ribbon between primary and counter-harmonic waves
-      if (ampFactor > 0.04 && pts.length > 2) {
+      if (isTv) {
+        // TV fast path: sleek 2-pass slim wave with zero gradient allocations for rock-solid smoothness
+        ctx.beginPath();
+        ctx.moveTo(pts[0][0], pts[0][1]);
+        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+        ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, 0.24)`;
+        ctx.lineWidth = isDisplay ? 4.6 : 4.0;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+
+        ctx.strokeStyle = `rgb(${r}, ${g}, ${b})`;
+        ctx.lineWidth = isDisplay ? 2.3 : 2.0;
+        ctx.stroke();
+        return;
+      }
+
+      // Desktop & Mobile path: delicate translucent fluid ribbon + slim luminous wave
+      if (ampFactor > 0.04 && counterPts && pts.length > 2) {
         ctx.beginPath();
         ctx.moveTo(pts[0][0], pts[0][1]);
         for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
         for (let i = counterPts.length - 1; i >= 0; i--) ctx.lineTo(counterPts[i][0], counterPts[i][1]);
         ctx.closePath();
-        const ribbonGrad = ctx.createLinearGradient(0, 0, thumbX, 0);
-        ribbonGrad.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0.16)`);
-        ribbonGrad.addColorStop(0.65, `rgba(${r}, ${g}, ${b}, 0.32)`);
-        ribbonGrad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0.44)`);
-        ctx.fillStyle = ribbonGrad;
+        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, 0.16)`;
         ctx.fill();
       }
 
-      // Layer B: Soft luminous theme halo along played wave
+      // Subtle slim halo
       ctx.beginPath();
       ctx.moveTo(pts[0][0], pts[0][1]);
       for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
-      ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, 0.36)`;
-      ctx.lineWidth = isDisplay ? 10.5 : 8.8;
+      ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, 0.22)`;
+      ctx.lineWidth = isDisplay ? 5.0 : 4.4;
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
       ctx.stroke();
 
-      // Layer C: Main fluid wave stroke in dominant --theme-color
-      const waveGrad = ctx.createLinearGradient(0, 0, thumbX, 0);
-      waveGrad.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0.82)`);
+      // Main slender fluid wave stroke
+      const waveGrad = ctx.createLinearGradient(padX, 0, padX + thumbX, 0);
+      waveGrad.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0.78)`);
       waveGrad.addColorStop(0.75, `rgb(${r}, ${g}, ${b})`);
-      waveGrad.addColorStop(1, `rgb(${Math.min(255, r + 32)}, ${Math.min(255, g + 32)}, ${Math.min(255, b + 32)})`);
-      ctx.beginPath();
-      ctx.moveTo(pts[0][0], pts[0][1]);
-      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+      waveGrad.addColorStop(1, `rgb(${Math.min(255, r + 26)}, ${Math.min(255, g + 26)}, ${Math.min(255, b + 26)})`);
       ctx.strokeStyle = waveGrad;
-      ctx.lineWidth = isDisplay ? 4.2 : 3.6;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
+      ctx.lineWidth = isDisplay ? 2.4 : 2.1;
       ctx.stroke();
 
-      // Layer D: Subtle liquid specular highlight along upper crest
+      // Delicate liquid crest highlight
       ctx.beginPath();
-      ctx.moveTo(pts[0][0], pts[0][1] - 0.9);
-      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1] - 0.9);
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.44)';
-      ctx.lineWidth = 1.15;
+      ctx.moveTo(pts[0][0], pts[0][1] - 0.65);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1] - 0.65);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.34)';
+      ctx.lineWidth = 0.85;
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
       ctx.stroke();
@@ -1398,6 +1564,12 @@
   }
 
   function updateWaveAnimations(nowTs) {
+    // Pace TV wave rendering at smooth 30 FPS (60 FPS on PC/mobile)
+    if (state.tvActive && !state.isDraggingProgress && nowTs - waveLastDrawTs < 32) {
+      return;
+    }
+    waveLastDrawTs = nowTs;
+
     const dt = state.lastWaveTs ? Math.min(0.05, Math.max(0.001, (nowTs - state.lastWaveTs) / 1000)) : 0.016;
     state.lastWaveTs = nowTs;
 
@@ -1615,7 +1787,14 @@
 
       const nextId = state.activeBackdrop === 'a' ? 'backdrop-b' : 'backdrop-a';
       const prevId = state.activeBackdrop === 'a' ? 'backdrop-a' : 'backdrop-b';
-      $(nextId).style.backgroundImage = `url("${url}")`;
+      const preblurred = state.tvActive ? buildPreblurredBackdropUrl(loader) : '';
+      if (preblurred) {
+        document.documentElement.dataset.tvPreblur = '1';
+        $(nextId).style.backgroundImage = `url("${preblurred}")`;
+      } else {
+        delete document.documentElement.dataset.tvPreblur;
+        $(nextId).style.backgroundImage = `url("${url}")`;
+      }
       $(nextId).classList.add('visible');
       $(prevId).classList.remove('visible');
       state.activeBackdrop = state.activeBackdrop === 'a' ? 'b' : 'a';
@@ -2360,25 +2539,38 @@
     $('btn-dsp-lock').textContent = unlocked ? tr('dspLockBtn') : tr('dspUnlockBtn');
   }
 
-  // --- Smooth 60 FPS Vertical Meter & Fluid Progress Wave Animation Loop ---
+  // --- Smooth Vertical Meter & Fluid Progress Wave Animation Loop ---
+  let lastMeterDrawTs = 0;
+  let lastMeterTextTs = 0;
+
   function animateFrame(nowTs) {
-    updateWaveAnimations(nowTs || performance.now());
+    const ts = nowTs || performance.now();
+    updateWaveAnimations(ts);
 
     if (isMtrVisible()) {
-      for (let i = 0; i < 2; i++) {
-        const ch = state.channels[i];
-        ch.dispPeak = ch.peak > ch.dispPeak
-          ? ch.dispPeak + (ch.peak - ch.dispPeak) * 0.55
-          : Math.max(-120, ch.dispPeak - 0.85);
-        ch.dispRms = ch.rms > ch.dispRms
-          ? ch.dispRms + (ch.rms - ch.dispRms) * 0.45
-          : Math.max(-120, ch.dispRms - 0.7);
+      const meterMinInterval = state.tvActive ? 32 : 0; // 30 FPS on TV, 60 FPS on PC/mobile
+      if (ts - lastMeterDrawTs >= meterMinInterval) {
+        lastMeterDrawTs = ts;
+        const updateText = !state.tvActive || ts - lastMeterTextTs >= 80;
+        if (updateText) lastMeterTextTs = ts;
 
-        drawVerticalMeter(`vmeter-ch${i}`, ch);
-        $(`ch${i}-maxp`).textContent = fmtDb2(ch.maxPeak);
-        $(`ch${i}-peak`).textContent = fmtDb2(ch.peak);
-        $(`ch${i}-maxr`).textContent = fmtDb2(ch.maxRms);
-        $(`ch${i}-rms`).textContent = fmtDb2(ch.rms);
+        for (let i = 0; i < 2; i++) {
+          const ch = state.channels[i];
+          ch.dispPeak = ch.peak > ch.dispPeak
+            ? ch.dispPeak + (ch.peak - ch.dispPeak) * 0.55
+            : Math.max(-120, ch.dispPeak - 0.85);
+          ch.dispRms = ch.rms > ch.dispRms
+            ? ch.dispRms + (ch.rms - ch.dispRms) * 0.45
+            : Math.max(-120, ch.dispRms - 0.7);
+
+          drawVerticalMeter(`vmeter-ch${i}`, ch);
+          if (updateText) {
+            $(`ch${i}-maxp`).textContent = fmtDb2(ch.maxPeak);
+            $(`ch${i}-peak`).textContent = fmtDb2(ch.peak);
+            $(`ch${i}-maxr`).textContent = fmtDb2(ch.maxRms);
+            $(`ch${i}-rms`).textContent = fmtDb2(ch.rms);
+          }
+        }
       }
     }
     requestAnimationFrame(animateFrame);
@@ -2938,11 +3130,13 @@
 
     let resizeRaf = 0;
     window.addEventListener('resize', () => {
+      invalidateWaveCanvasCache();
       if (state.layoutSize !== 'auto') return;
       if (resizeRaf) cancelAnimationFrame(resizeRaf);
       resizeRaf = requestAnimationFrame(() => {
         resizeRaf = 0;
         applyDisplayPrefs({ persist: false });
+        invalidateWaveCanvasCache();
       });
     });
 

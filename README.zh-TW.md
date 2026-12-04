@@ -2,7 +2,7 @@
 
 # HQPlayer Dynamic Web Client
 
-**零外部依賴、即時動態、支援手機與電腦的 Signalyst HQPlayer 網頁遙控介面**
+**零外部依賴、即時動態、支援電腦／手機／1080p & 4K 電視的 Signalyst HQPlayer 網頁遙控與展示介面**
 
 [![Release](https://img.shields.io/github/v/release/chiteng369/hqplayer-web-client?style=flat-square&color=52d273)](https://github.com/chiteng369/hqplayer-web-client/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](LICENSE)
@@ -16,86 +16,44 @@
 
 ---
 
-## 專案簡介
+## 專案特色
 
-**HQPlayer Dynamic Web Client** 是為 **Signalyst HQPlayer Embedded / Desktop** 打造的現代化動態網頁介面，解決內建網頁（`:8088`）不會自動更新的問題，並高度還原原廠桌面版 **HQPlayer Client** 的操作體驗。
+**HQPlayer Dynamic Web Client** 是為 **Signalyst HQPlayer Embedded / Desktop** 打造的現代化即時網頁介面，還原原廠桌面版 **HQPlayer Client** 的專業監看與操控體驗，免安裝第三方套件且不增加音訊主機負擔。
 
-後端採用零外部套件的輕量 Node.js 服務，直接串接 HQPlayer 原生 **TCP XML 控制協定（Port `4321`）** 與 **TCP 二進位電平／頻譜串流（Port `4322`）**，讓你在區網內的電腦、手機或平板瀏覽器上都能即時監看音訊狀態、頻譜瀑布圖並精準調整 64-bit 數位音量。
+### 核心優點
+
+- **免設定區網自動發現**：開箱預設自動探索區網內所有 HQPlayer Embedded 與 Desktop（`HQP_HOST=auto`），頂部選單一鍵切換伺服器。
+- **原廠風格 `Mtr` 即時視覺化**：雙聲道直立 dBFS 電平表（`MaxP / Peak / MaxR / RMS`）、高密度即時 FFT 頻譜瀑布圖，內建 **11 種原廠頻譜色盤**並可瞬間重繪。
+- **專輯主色氛圍 ＋ 動態流體波浪進度條**：自動擷取專輯封面主色調，搭配重度高斯模糊氛圍背景與支援拖曳快轉的流體波浪進度條。
+- **完整原生 DSP 與播放清單整合**：完整切換模式、`1x`/`Nx` 濾波器、調變器、輸出取樣率、輸入來源、矩陣設定檔與預設集；同時支援 **LMS 串流清單** 與 **HQPlayer Desktop 本地清單** 縮圖預覽與點擊切歌。
+- **3 模式全螢幕展示牆 ＋ Android TV 最佳化**：內建滿版 **展示／Mtr／融合** 三種模式，支援 1080p/4K 電視自適應、Android TV 遙控器方向鍵導覽、OLED 防烙印、電視輕量流暢渲染與手機／TV 防熄屏常亮。
+- **精準 dB 音量與防炸喇叭保護**：嚴格遵循 HQPlayer 音量上下限，提供精密滑桿、`±1 dB` 微調、滾輪／拖曳圓形 dB 轉盤、靜音還原與 `+6 dB` 跳升確認保護。
+- **零閒置負載與雙語介面**：無瀏覽器開啟時自動釋放串流與輪詢（**0% 閒置 CPU**），內建 **繁體中文 / English** 即時切換。
 
 ---
 
 ## 介面預覽
 
-### 電腦版 — `Mtr` 模式（雙聲道直立電平表 ＋ 1025-bin 高密度頻譜瀑布圖 ＋ 左欄迷你封面）
+### 電視牆全螢幕展示模式 — 融合（`?display=fusion`：封面＋規格＋流體波浪＋雙聲道頻譜）
+![展示融合模式](docs/screenshots/display-fusion.png)
+
+### 電視牆全螢幕展示模式 — 封面看板（`?display=cover`）
+![展示封面模式](docs/screenshots/display-cover.png)
+
+### 電腦版 — `Mtr` 模式（雙聲道電平表 ＋ FFT 頻譜瀑布圖）
 ![電腦版 Mtr 模式](docs/screenshots/desktop-mtr.png)
 
-### 電腦版 — 專輯封面模式（`Mtr` 關閉）
+### 電腦版 — 專輯封面模式
 ![電腦版專輯封面模式](docs/screenshots/desktop-cover.png)
 
-### 手機響應式介面（`390×844` — 並排雙聲道 `Mtr` ＋ 居中播控音量）
+### 手機響應式介面（`390×844`）
 <p align="center">
-  <img src="docs/screenshots/mobile-mtr.png" alt="手機版 Mtr 畫面" width="320" />
+  <img src="docs/screenshots/mobile-mtr.png" alt="手機響應式畫面" width="320" />
 </p>
 
 ---
 
-## 核心特色
-
-- **即時動態引擎遙測（`TCP 4321`）**
-  - 即時平滑跳動的播放時間（點擊可切換已播／剩餘時間）與進度條
-  - 處理速度（`Speed`）健康色碼提示（`≥ 1.2x` 綠、`1.0–1.2x` 黃、`< 1.0x` 紅）
-  - 即時顯示 `削峰 / 混疊 (Limited / Apod)`、輸入 → 輸出格式與位元率、Mode / Filter / Shaper / DAC 校正狀態
-  - 左欄頂部內建 **Input / Output 緩衝區水位條**，一眼判斷串流來源與 CPU 算力健康度
-- **原廠風格 `Mtr` 模式（`TCP 4322`）**
-  - 開啟底部 **`Mtr`** 開關即可切換為 **左／右雙聲道直立 dBFS 電平表**（含黃線 `MaxP`、青線 `MaxR`、深綠 `Peak`、亮綠 `RMS` 與兩位小數數值）
-  - 原生全解析度 **`1025-bin`、~43 FPS 零丟幀連續捲動 FFT 頻譜瀑布圖**（`0` ～ `Nyquist Hz`）
-  - 內建 **11 種原廠 HQPlayer Client 頻譜色盤**（`white-black`、`hsv`、`light`、`temp`、`black-white-red`、`black-green-red`、`black-green-white`、`black-green-yellow`、`black-green-red-yellow`、`black-green`、`black-white`），附即時色階預覽條與整張瀑布圖瞬間重繪
-  - 開啟 `Mtr` 時自動將專輯封面縮圖移至左欄下方空白處，點擊即可放大回封面模式
-- **對 HQPlayer 零閒置負擔**
-  - 當沒有任何瀏覽器開啟網頁時，後端自動關閉 Port `4322` 串流並暫停 Port `4321` 輪詢，對音訊主機維持 **0% 額外 CPU 負載**
-- **精準 dB 音量控制與防炸喇叭保護**
-  - 嚴格遵守 HQPlayer 的 `<VolumeRange/>` 上下限（無法超過安全最大值）
-  - 支援精密滑桿、`±1 dB` 微調鍵、仿原廠滾輪／拖曳式 dB 轉盤、靜音還原與鍵盤快捷鍵
-  - 內建「**單次調升超過 `+6 dB` 跳出確認**」保護，避免手機誤觸滑桿突然暴衝
-- **免設定區網自動發現與頂部一鍵切換伺服器**
-  - 預設 `HQP_HOST=auto`，開箱即自動探索區網內所有 HQPlayer Embedded 與 Desktop（SSDP ＋ TCP `4321` `<GetInfo/>`），頂部清單可隨時切換或改用手動 IP
-- **動態流體波浪進度條與專輯主色提取（`--theme-color`）**
-  - 60 FPS HiDPI 雙諧波流體波浪進度條，支援滑鼠／觸控拖曳快轉（`POST /api/seek`）、白邊空心滑塊、重度高斯模糊專輯背景與自動擷取封面主色調
-- **咖啡店電視牆 3 模式全螢幕展示 ＋ Android TV 遙控器支援**
-  - 內建滿版「**展示／Mtr／融合**」三種展示模式（`?display=cover|mtr|fusion`），含電子布告欄大字排版、對稱 2×2 規格卡、`接下來 · UP NEXT` 預告與閒置自動隱藏工具列
-  - 支援 Android TV 2D D-Pad 方向鍵導覽（`?tv=1`）、OLED 防烙印微位移與雙層手機／TV 防熄屏常亮（HTTPS 與區網純 HTTP 皆適用）
-- **原生 TCP `4321` 完整 7 大 DSP 控制 ＋ LMS／本地播放清單整合**
-  - 同時支援 Embedded 與 Desktop 的模式、`1x`/`Nx` 濾波器、調變器、輸出取樣率、輸入來源、矩陣設定檔、預設集與重複／隨機／自適應增益／反相／卷積開關
-  - 自動偵測 LMS HQPlayer Bridge 串流，提供縮圖清單預覽、快速搜尋與點擊切歌；同步支援 HQPlayer Desktop 超過 1 MB 之本地清單與內嵌封面解碼
-- **桌面大中小自適應、行動裝置最佳化與雙語介面**
-  - 桌面版隨視窗大小自動切換 **小／中／大** 三段比例，亦可於右上角齒輪（**⚙**）手動設定 **桌面版面**、**文字大小（小／中／大）** 與 **介面比例（`75% ～ 130%`＋一鍵重設）**
-  - 手機螢幕（`≤ 780px`）自動切為居中單欄排版，第一屏即可操作封面／並排雙聲道 `Mtr` 與完整播控音量
-  - 齒輪設定支援「**即時預覽 ＋ 取消／Esc 還原 ＋ 儲存才寫入**」，僅改介面偏好時不會中斷 HQPlayer 連線
-  - 內建 **繁體中文 / English** 即時切換並自動記憶
-
----
-
-## 系統架構
-
-```mermaid
-flowchart LR
-    Browser["瀏覽器 (電腦 / 手機 / 平板)"]
-    Node["hqplayer-web-client (Node.js :8089)"]
-    TCP4321["HQPlayer :4321 (XML 控制 API)"]
-    TCP4322["HQPlayer :4322 (二進位電平與 1025-bin FFT)"]
-    HTTP8088["HQPlayer :8088 (封面代理與 DSP 清單)"]
-
-    Browser -- "HTTP GET / ＋ 封面代理" --> Node
-    Browser -- "POST /api/volume, /api/control, /api/dsp" --> Node
-    Node -- "SSE 即時推送 (狀態 ＋ ~43fps 電平/頻譜)" --> Browser
-    Node <-- "長連線 XML 協定" --> TCP4321
-    Node <-- "按需開啟之二進位串流" --> TCP4322
-    Node -- "代理 /cover/current 與 DSP 設定" --> HTTP8088
-```
-
----
-
-## 快速安裝與部署
+## 快速部署
 
 ### 方式一：Docker Compose（Linux / NAS 推薦）
 
@@ -103,72 +61,78 @@ flowchart LR
 git clone https://github.com/chiteng369/hqplayer-web-client.git
 cd hqplayer-web-client
 cp .env.example .env
-# 編輯 .env，將 HQP_HOST 改為你的 HQPlayer 主機 IP（例如 192.168.1.100）
 docker compose up -d --build
 ```
 
-啟動後，區網內任何裝置開啟 `http://<主機IP>:8089/` 即可使用。
+啟動後，區網內的電腦、手機、平板或電視開啟 `http://<主機IP>:8089/` 即可使用。
 
-### 方式二：Synology DSM（Container Manager 圖形化部署）
+### 方式二：Synology DSM（Container Manager）
 
-1. 前往 [GitHub Releases](https://github.com/chiteng369/hqplayer-web-client/releases) 下載 `hqplayer-web-client-v1.2.0-docker.zip`。
-2. 打開 DSM **File Station**，在 `/docker` 下建立 `hqplayer-web-client` 資料夾，上傳 ZIP 後按右鍵選「**解壓縮 → 解壓縮到此處**」。
-3. 打開 **Container Manager → 專案（Project）→ 新增（Create）**：
-   - **路徑**：選擇 `/docker/hqplayer-web-client`
-   - **來源**：選用現有的 `docker-compose.yml` → 下一步建置並啟動
-4. 開啟 `http://<NAS-IP>:8089/` 即可自動探索並連線區網 HQPlayer（`HQP_HOST=auto`），亦可點右上角齒輪（**⚙**）改為手動主機 IP。
+1. 前往 [GitHub Releases](https://github.com/chiteng369/hqplayer-web-client/releases) 下載 `hqplayer-web-client-v1.2.1-docker.zip`。
+2. 在 **File Station** 解壓縮至 `/docker/hqplayer-web-client/`。
+3. 開啟 **Container Manager → 專案 → 新增**，選擇該路徑並使用 `docker-compose.yml` 建置啟動。
+4. 開啟 `http://<NAS-IP>:8089/` 即可自動探索並連線區網內的 HQPlayer。
 
-### 方式三：本機 Node.js 直接啟動（Windows / macOS / Linux）
+### 方式三：本機 Node.js（Windows / macOS / Linux）
 
-只需安裝 **Node.js 18+**（**免執行 `npm install`**）：
+僅需 **Node.js 18+**（免執行 `npm install`）：
 
 ```bash
-HQP_HOST=192.168.1.100 node server.js
+node server.js
 ```
 
-> **Windows 使用者**：直接雙擊 `start.bat` 即可啟動並自動開啟 `http://localhost:8089/`，接著在網頁右上角齒輪（**⚙**）填入你的 HQPlayer IP 即可連線。
+> **Windows 使用者**：直接雙擊 `start.bat` 即可啟動並開啟 `http://localhost:8089/`。
 
 ---
 
-## 環境變數說明
+## 網址快捷參數（電視牆／書籤專用）
+
+| 參數 | 可用值 | 功能說明 |
+| :--- | :--- | :--- |
+| `tv` | `1` / `0` | 強制開啟／關閉 Android TV 遙控器導覽與電視流暢排版模式 |
+| `display` | `cover` / `mtr` / `fusion` / `1` | 直接啟動全螢幕 **展示**、**Mtr** 或 **融合** 模式 |
+
+**常用組合範例：**
+- `http://<IP>:8089/?tv=1` — 電視遙控器一般模式
+- `http://<IP>:8089/?tv=1&display=fusion` — 電視牆融合模式（封面＋規格＋波浪進度＋雙頻譜）
+
+---
+
+## 環境變數
 
 | 環境變數 | 預設值 | 說明 |
 | :--- | :--- | :--- |
 | `PORT` | `8089` | 網頁伺服器監聽埠號 |
 | `BIND_HOST` | `0.0.0.0` | 綁定網卡位址 |
-| `HQP_HOST` | `auto` | 預設 `auto` 自動發現區網伺服器，或指定固定 HQPlayer IP／主機名稱（亦可在網頁齒輪中修改） |
+| `HQP_HOST` | `auto` | 預設 `auto` 自動探索區網，或指定固定 HQPlayer IP／主機名稱 |
 | `HQP_CONTROL_PORT` | `4321` | HQPlayer XML 控制 API TCP 埠號 |
 | `HQP_METER_PORT` | `4322` | HQPlayer 二進位電平與 FFT 串流 TCP 埠號 |
-| `HQP_WEB_PORT` | `8088` | HQPlayer Embedded 內建網頁埠號（用於封面代理與 DSP 清單） |
+| `HQP_WEB_PORT` | `8088` | HQPlayer Embedded 內建網頁埠號 |
 
 ---
 
-## 操作技巧與狀態判讀
+## 近期更新摘要 / Recent Updates
 
-### 快捷鍵與音量控制
+### v1.2 — 自動發現、電視牆展示模式、完整 DSP 與流體波浪介面
+- **中文**：新增區網免設定自動發現、Embedded／Desktop 完整原生 DSP 與預設集控制、LMS 與本地播放清單點擊切歌、3 模式全螢幕展示牆（展示／Mtr／融合）、Android TV 1080p/4K 流暢模式與防熄屏常亮，以及隨專輯配色變化的流體波浪進度條與拖曳快轉。
+- **EN**: Added zero-config LAN auto-discovery, full native DSP & preset control for Embedded/Desktop, LMS & local playlist click-to-play, 3-mode Display Wall (`Display / Mtr / Fusion`), Android TV 1080p/4K smooth performance mode, Mobile/TV Keep-Awake, and album-themed fluid-wave progress bar with drag-to-seek.
 
-| 操作 / 快捷鍵 | 功能說明 |
-| :--- | :--- |
-| `↑` / `↓` | 音量 `+1 dB` / `-1 dB` |
-| `M` | 靜音／取消靜音（自動恢復靜音前音量） |
-| `Space` | 播放／暫停 |
-| 右下角圓形 dB 轉盤 | 滑鼠滾輪滾動或手指上下拖曳微調音量 |
-| 點擊左欄「**時間**」列 | 切換顯示已播時間（`1:49 / 5:08`）或剩餘時間（`-3:19 / 5:08`） |
-| 點擊左欄下方**迷你封面** | 關閉 `Mtr` 並放大回中央大封面 |
+### v1.1 — 11 種原廠頻譜色盤與多螢幕縮放
+- **中文**：新增 11 種原廠 HQPlayer 頻譜色盤與瀑布圖即時重繪、桌面大中小自適應版面、文字與介面比例縮放，以及設定即時預覽。
+- **EN**: Added all 11 official HQPlayer spectrogram color palettes with instant waterfall repaint, adaptive desktop Small/Medium/Large layouts, text & UI scaling, and live-preview settings.
 
-### 左欄頂部兩條綠色緩衝區水位條怎麼看？
+### v1.0 — 首次發布
+- **中文**：零外部依賴之 HQPlayer 即時網頁介面，具備動態狀態遙測、雙聲道 `Mtr` 電平與頻譜、精準 dB 防暴衝音量、雙語介面與 Docker 部署支援。
+- **EN**: Zero-dependency real-time HQPlayer web client featuring live telemetry, stereo `Mtr` meters & FFT spectrogram, precision dB volume with safety guard, bilingual UI, and Docker deployment.
 
-- **上面那條（`Input` 輸入緩衝）**：上游來源（如 LMS / Roon / UPnP）預讀進 HQPlayer 的音訊存量。正常播放約 `70–100%`；若歌曲播到一半驟降至 `0%`，代表上游串流或區網讀取變慢。
-- **下面那條（`Output` 輸出緩衝）**：HQPlayer 算完升頻與調變、準備送給 DAC / NAA 的成品存量。正常應維持 `95–100%` 滿格；若明顯往下掉，代表 CPU 算力不足（`處理速度 < 1.0x`）或後端 NAA 連線異常。
+> 完整更新記錄請見：[CHANGELOG.md](CHANGELOG.md)
 
 ---
 
-## 開發與測試
+## 測試與授權
 
 ```bash
 npm test
 ```
-
-## 授權條款
 
 本專案採用 [MIT License](LICENSE) 開源授權。

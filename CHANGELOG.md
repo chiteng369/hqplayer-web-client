@@ -1,46 +1,59 @@
-# Changelog
+# Changelog / 更新記錄
 
-All notable changes to **HQPlayer Dynamic Web Client** are documented in this file.
-This project follows [Semantic Versioning](https://semver.org/).
+All notable changes to **HQPlayer Dynamic Web Client** are documented below in **English** and **繁體中文**.
+
+---
+
+## [1.2.1] - 2026-12-04
+
+### English
+- **Zero-Overflow 1080p / 4K Android TV Layouts**: Refined single-viewport scaling across `540p` (`1080p@2x` / `4K@4x`), `720p`, `1080p`, and native `4K` across all standard and Display modes.
+- **TV GPU Smoothness Boost**: Pre-baked seamless 16:9 mipmap PNG backdrops, disabled per-frame `backdrop-filter` stalls on TV, cached canvas dimensions, and lightweight TV spectrogram rendering.
+- **Sleek Fluid-Wave Progress & Mobile Display Polish**: Slimmed fluid-wave progress bar & hollow thumb with seamless bleed padding, removed boxy title shadow in Display Mode, fixed portrait mobile Display layouts, and refreshed all 5 README screenshots.
+
+### 繁體中文
+- **1080p / 4K Android TV 全解析度合框最佳化**：全面支援 `540p`（`1080p@2x`／`4K@4x`）、`720p`、`1080p` 與原生 `4K`，確保所有一般與展示畫面零溢出。
+- **電視 GPU 流暢度大幅加速**：改為換歌一次預烘焙 16:9 無縫漸層背景、關閉電視每幀毛玻璃回讀、快取畫布尺寸與輕量化電視頻譜渲染。
+- **纖細流體波浪進度條與行動展示修整**：進度條與空心滑塊瘦身並加入無縫出血區、移除展示模式標題方塊陰影、修復手機直式展示排版，並全面重拍 5 張最新預覽圖與雙語文件。
+
+---
 
 ## [1.2.0] - 2026-12-04
 
-### Added
-- **Zero-Config LAN Auto-Discovery (`lib/hqplayer-discovery.js`)**: Automatically discovers HQPlayer Embedded & Desktop servers on the LAN via SSDP + parallel `/24` TCP `4321` `<GetInfo/>` probing (`HQP_HOST=auto` default), with an instant top-bar server switcher and manual host override.
-- **Full Native TCP `4321` DSP & Control Suite**: Supports both HQPlayer Embedded and Desktop — Processing Modes, `1x` / `Nx` Filters, Shapers / Dither, Output Rates, Input Sources, Matrix Profiles, Configuration Presets, and engine toggles (`Repeat`, `Shuffle`, `Adaptive Gain`, `Polarity Invert`, `Convolution`).
-- **Auto-Detected LMS Bridge & Interactive Playlist**: Automatically detects LMS HQPlayer Bridge streams for synchronized transport (`Play / Pause / Stop / Next / Previous`), queue preview with `80×80` LRU-cached thumbnails, instant search filter, active track locator, and click-to-play track jumping.
-- **Café TV Wall 3-Mode Full-Bleed Display Mode (`Display / Mtr / Fusion`)**: Edge-to-edge digital-signage layouts (`?display=cover|mtr|fusion`), unified symmetric 2×2 frosted Spec Grid (`Mode / Bitrate / Filter / Shaper`), `UP NEXT` preview card, minimalist Mtr footer bar, and 3.5s idle auto-hide floating toolbar.
-- **Universal Android TV Mode & Dual-Layer Mobile/TV Keep-Awake**: 2D spatial D-Pad remote navigation (`?tv=1`), hardware media keys, OLED anti-burn-in pixel shift, PWA `manifest.json`, and dual-layer wake lock (native `Screen Wake Lock API` + HTTP LAN silent media fallback).
-- **Fluid Wave Progress Bar, Dominant Album Color Extraction & Interactive Seek**:
-  - HiDPI 60 FPS dual-harmonic fluid wave progress bar (`#prog-wave-canvas` & `#disp-wave-canvas`) with pointer drag scrubbing and `POST /api/seek` (LMS JSON-RPC `time` or native HQPlayer `<Seek/>`).
-  - Zero-dependency offscreen Canvas dominant album color extractor dynamically setting `--theme-color`, `--theme-rgb`, `--theme-glow`, and `--theme-soft`.
-  - Custom hollow white-bordered thumb and heavy Gaussian blur album cover backdrop (`blur(56px)`) with dark vignette scrim.
+### English
+- **Plug-and-Play LAN Auto-Discovery**: Automatically discovers HQPlayer Embedded & Desktop servers on the LAN (`HQP_HOST=auto`) with an instant top-bar server switcher.
+- **Full Native DSP & Control Suite**: Unified Mode, `1x`/`Nx` Filters, Modulators, Output Rates, Input Sources, Matrix Profiles, Configuration Presets, and engine toggles for both Embedded and Desktop.
+- **LMS & Local Playlist Integration**: Auto-detects LMS Bridge queues and supports HQPlayer Desktop local playlists with thumbnails, search filter, and click-to-play track jumping.
+- **3-Mode Display Wall (`Display / Mtr / Fusion`)**: Full-bleed signage layouts for TV walls and mobile devices with symmetric spec cards, `UP NEXT` preview, and auto-hiding toolbar.
+- **Android TV 1080p/4K & Mobile Keep-Awake**: 2D D-Pad remote navigation (`?tv=1`), zero-overflow 1080p/4K TV layouts, GPU-lightweight smooth TV rendering, OLED anti-burn-in drift, and Keep-Awake across HTTPS and LAN HTTP.
+- **Dynamic Album Theme & Fluid-Wave Progress Bar**: Album cover dominant-color extraction, slender animated fluid-wave progress bar with drag-to-seek, hollow white-bordered thumb, and seamless atmospheric blurred backdrop.
 
-### Fixed
-- **HQPlayer Desktop >1 MB Local Playlists**: Raised `XmlStreamFramer` buffer cap to `32 MB`, decoded embedded Base64 artwork via `/api/cover` and `/api/hqp-thumb`, stripped large blobs from SSE, and prevented stale LMS queues from leaking into local HQPlayer Desktop playback.
-- **16:9 Cover Art Framing & Nest Hub Max (`1280×800`) Ergonomics**: Switched album art to `object-fit: contain`, added viewport-width guardrails for `sm/md/lg` tiers, sticky Settings modal footer actions, and strict `no-store` static cache headers.
-- **Automated Unit Tests**: Expanded test suite to **21 / 21 passing tests**.
+### 繁體中文
+- **區網免設定自動發現**：預設 `HQP_HOST=auto` 自動探索區網內所有 HQPlayer Embedded 與 Desktop，並提供頂部一鍵切換選單。
+- **完整原生 DSP 與引擎控制**：同步支援 Embedded 與 Desktop 的模式、`1x`/`Nx` 濾波器、調變器、輸出取樣率、輸入來源、矩陣設定檔、預設集與各項開關。
+- **LMS 與本地播放清單整合**：自動識別 LMS 串流清單並支援 HQPlayer Desktop 本地清單，提供封面縮圖預覽、即時搜尋與點擊切歌。
+- **3 模式全螢幕展示牆（展示／Mtr／融合）**：適用電視牆與手機的滿版展示介面，附對稱規格卡、`接下來 · UP NEXT` 預告與自動隱藏工具列。
+- **Android TV 1080p/4K 流暢模式與防熄屏**：支援 2D 遙控器方向鍵導覽（`?tv=1`）、全解析度合框排版、電視低負載流暢渲染、OLED 防烙印與手機／TV 常亮。
+- **專輯主色與動態流體波浪進度條**：自動擷取專輯主色調，搭配纖細動態波浪進度條與拖曳快轉、空心白邊滑塊與無縫氛圍模糊背景。
 
 ---
 
 ## [1.1.0] - 2026-11-30
 
-### Added
-- **11 Official HQPlayer Client Spectrogram Color Palettes** in Gear Settings (`white-black`, `hsv`, `light`, `temp` [default], `black-white-red`, `black-green-red`, `black-green-white`, `black-green-yellow`, `black-green-red-yellow`, `black-green`, `black-white`), complete with a live low-to-high dB gradient preview bar.
-- **Instant Full-Waterfall Repaint**: Lightweight raw-FFT ring buffer (`520` columns/channel) repaints the entire visible stereo spectrogram immediately when switching palettes, with zero half-old/half-new seams.
-- **Responsive Desktop Small / Medium / Large Tiers**: Automatically adapts desktop layout proportions (`sm` / `md` / `lg`) to browser window size, with manual override in Gear Settings (`Auto / Small / Medium / Large`).
-- **Text Size & UI Scale Controls**: Independent `Small / Medium / Large` text sizing and `75%–130%` proportional UI scale slider (with one-click `Reset`) in Gear Settings, powered by pure CSS variables so spectrogram canvases stay razor-sharp.
-- **Shared Palette LUT Unit Tests**: Added automated tests verifying all 11 official palettes, endpoint colors, and fallback behavior (`6/6` passing).
+### English
+- **11 Official Spectrogram Color Palettes**: Full suite of official HQPlayer Client palettes with live gradient preview and instant full-waterfall repaint.
+- **Adaptive Desktop Tiers & Scaling**: Auto Small/Medium/Large desktop layouts, independent text size & UI scale (`75%–130%`), and live-preview settings with Cancel/Esc revert.
 
-### Changed
-- **Settings Modal Preview / Cancel / Save Workflow**: Changing display preferences now live-previews immediately without writing to `localStorage`; clicking **Cancel**, pressing `Esc`, or clicking outside reverts all previewed changes to their pre-open snapshot. Clicking **Save** commits preferences cleanly without reconnecting HQPlayer when host/port values are unchanged.
+### 繁體中文
+- **11 種原廠頻譜色盤**：完整收錄原廠 HQPlayer Client 色盤，附即時色階預覽與瀑布圖瞬間重繪。
+- **桌面大中小自適應與縮放**：自動切換小／中／大三段版面，提供獨立文字大小與介面比例（`75%–130%`）調整與設定即時預覽／取消還原。
 
 ---
 
 ## [1.0.0] - 2026-11-29
 
-### Added
-- Zero-dependency Node.js backend bridging HQPlayer native TCP XML Control (`4321`), Binary Meter/FFT Stream (`4322`), and HTTP (`8088`) cover/DSP endpoints.
-- Official HQPlayer Client-inspired glassmorphic UI with live telemetry, Input/Output buffer fill bars, dual-channel vertical dBFS meters, full 1025-bin ~43 FPS scrolling FFT spectrogram, and left-panel mini album cover when `Mtr` is enabled.
-- Precision dB volume slider, `±1 dB` buttons, rotary wheel/drag dB dial, mute restore, and optional `+6 dB` jump safety confirmation.
-- Bilingual **Traditional Chinese / English** UI switcher, responsive mobile layout (`≤ 780px`), and Synology NAS Docker Compose deployment support.
+### English
+- **Initial Release**: Zero-dependency real-time HQPlayer web client with live engine telemetry, dual-channel `Mtr` meters & 1025-bin FFT spectrogram, precision dB volume control with `+6 dB` safety guard, zero idle load, bilingual UI, and Docker / Synology NAS support.
+
+### 繁體中文
+- **首次發布**：零外部依賴的 HQPlayer 即時網頁介面，提供引擎狀態遙測、雙聲道 `Mtr` 電平表與高密度 FFT 頻譜、精準 dB 音量與 `+6 dB` 防暴衝保護、零閒置負載、中英雙語介面與 Docker／Synology NAS 部署支援。

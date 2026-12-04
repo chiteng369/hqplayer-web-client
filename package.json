@@ -1,6 +1,6 @@
 {
   "name": "hqplayer-web-client",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Zero-dependency real-time web client for Signalyst HQPlayer Embedded & Desktop with auto-discovery, full native TCP 4321 DSP control, LMS playlist integration, Café TV Wall Display Mode, Android TV D-Pad mode, and dynamic fluid-wave progress bar",
   "main": "server.js",
   "license": "MIT",
