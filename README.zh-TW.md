@@ -136,3 +136,17 @@ npm test
 ```
 
 本專案採用 [MIT License](LICENSE) 開源授權。
+
+---
+
+## 免責聲明 / Disclaimer
+
+### 繁體中文
+- **非官方專案**：本專案為獨立社群開發之開源軟體，與 Signalyst 官方及 HQPlayer 原廠無任何附屬、贊助或合作關係。
+- **商標歸屬**："HQPlayer" 及相關標誌之商標權均屬 Signalyst 所有。專案內提及之其他商標與版權亦歸其各自所有者擁有。
+- **免責條款**：本軟體依「現狀」提供，不附帶任何明示或暗示之擔保。使用者須自行承擔使用風險，原作者對使用本軟體所導致之任何損害或音響設備問題（如音量設定錯誤導致之損壞）概不負責。
+
+### English
+- **Unofficial Project**: This is an independent, community-driven open-source project and is not affiliated with, endorsed by, or associated with Signalyst or the official HQPlayer software in any way.
+- **Trademarks**: "HQPlayer" and any related logos or terms are trademarks of Signalyst. All other trademarks and copyrights belong to their respective owners.
+- **No Warranty**: This software is provided "as is", without warranty of any kind, express or implied. Use this software at your own risk. The author(s) shall not be liable for any damages or audio equipment issues arising from the use of this software.

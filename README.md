@@ -136,3 +136,11 @@ npm test
 ```
 
 Licensed under the [MIT License](LICENSE).
+
+---
+
+## Disclaimer
+
+- **Unofficial Project**: This is an independent, community-driven open-source project and is not affiliated with, endorsed by, or associated with Signalyst or the official HQPlayer software in any way.
+- **Trademarks**: "HQPlayer" and any related logos or terms are trademarks of Signalyst. All other trademarks and copyrights belong to their respective owners.
+- **No Warranty**: This software is provided "as is", without warranty of any kind, express or implied. Use this software at your own risk. The author(s) shall not be liable for any damages or audio equipment issues arising from the use of this software.
