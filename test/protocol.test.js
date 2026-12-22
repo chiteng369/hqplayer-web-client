@@ -12,6 +12,10 @@ const {
   normalizeEngineState,
   formatRateLabel,
   parseLmsBridgeUri,
+  isPlaceholderTitle,
+  isPlaceholderCoverUrl,
+  buildLmsCoverUrl,
+  extractLmsCurrentTrack,
   buildLmsThumbPath,
   normalizeLmsPlaylist,
   HQPlayerControl,
@@ -765,4 +769,157 @@ test('enrichStatusTiming resolves 0:00 duration and post-seek position for LMS S
     hqpPlaylist: [{ index: 1, uri: 'file:///music/local.flac', length: 253 }],
   });
   assert.equal(nativeFixed.length, 253);
+});
+
+test('isPlaceholderTitle, isPlaceholderCoverUrl, and buildLmsCoverUrl filter LMS/SpotOn placeholders', () => {
+  assert.equal(isPlaceholderTitle(''), true);
+  assert.equal(isPlaceholderTitle('Loading...'), true);
+  assert.equal(isPlaceholderTitle('Loading…'), true);
+  assert.equal(isPlaceholderTitle('Buffering...'), true);
+  assert.equal(isPlaceholderTitle('http://192.0.2.30:9000/hqp/00-11-22-33-44-66/137.flac'), true);
+  assert.equal(isPlaceholderTitle('137.flac'), true);
+  assert.equal(isPlaceholderTitle('Sample Track'), false);
+
+  assert.equal(isPlaceholderCoverUrl(''), true);
+  assert.equal(isPlaceholderCoverUrl('http://192.0.2.30:9000/html/images/cover.png'), true);
+  assert.equal(isPlaceholderCoverUrl('/html/images/radio.png'), true);
+  assert.equal(isPlaceholderCoverUrl('html/images/cover.png'), true);
+  assert.equal(isPlaceholderCoverUrl('https://cdn.example.com/image/sample-cover-art'), false);
+  assert.equal(isPlaceholderCoverUrl('/imageproxy/https%3A%2F%2Fcdn.example.com%2Fimage%2Fabc/image.png'), false);
+
+  const bridge = { origin: 'http://192.0.2.30:9000', playerId: '00:11:22:33:44:66' };
+  assert.equal(
+    buildLmsCoverUrl('/imageproxy/https%3A%2F%2Fcdn.example.com%2Fimage%2Fabc/image.png', '-99', bridge),
+    'http://192.0.2.30:9000/imageproxy/https%3A%2F%2Fcdn.example.com%2Fimage%2Fabc/image.png'
+  );
+  assert.equal(
+    buildLmsCoverUrl('/html/images/cover.png', '4567', bridge),
+    'http://192.0.2.30:9000/music/4567/cover.jpg'
+  );
+  assert.equal(buildLmsCoverUrl('http://192.0.2.30:9000/html/images/cover.png', '0', bridge), '');
+});
+
+test('extractLmsCurrentTrack and enrichStatusTiming resolve SpotOn Loading... metadata and artwork', () => {
+  const bridge = { origin: 'http://192.0.2.30:9000', playerId: '00:11:22:33:44:66' };
+  const hqpUri = 'http://192.0.2.30:9000/hqp/00-11-22-33-44-66/137.flac';
+  const lmsRpc = {
+    player_name: 'HQPlayer (HQPlayerEmbedded)',
+    playlist_cur_index: '0',
+    playlist_tracks: 1,
+    playlist_timestamp: 1700000000.25,
+    duration: 178.942,
+    time: 32.5,
+    remote: 1,
+    current_title: 'Sample Artist - Sample Track',
+    remoteMeta: {
+      id: '-1001',
+      title: 'Sample Track',
+      artist: 'Sample Artist',
+      album: 'Sample Album',
+      duration: 178.942,
+      coverid: '-1001',
+      artwork_url: '/imageproxy/https%3A%2F%2Fcdn.example.com%2Fimage%2Fsample001/image.png',
+      url: 'spoton://track:sample001',
+    },
+    playlist_loop: [
+      {
+        'playlist index': 0,
+        title: 'Sample Track',
+        artist: 'Sample Artist',
+        album: 'Sample Album',
+        duration: 178.942,
+        coverid: '-1001',
+        artwork_url: '/imageproxy/https%3A%2F%2Fcdn.example.com%2Fimage%2Fsample001/image.png',
+        url: 'spoton://track:sample001',
+      },
+    ],
+  };
+
+  const track = extractLmsCurrentTrack(lmsRpc, bridge, hqpUri);
+  assert.ok(track);
+  assert.equal(track.song, 'Sample Track');
+  assert.equal(track.artist, 'Sample Artist');
+  assert.equal(track.album, 'Sample Album');
+  assert.equal(track.length, 178);
+  assert.equal(track.isRemote, true);
+  assert.equal(
+    track.coverUrl,
+    'http://192.0.2.30:9000/imageproxy/https%3A%2F%2Fcdn.example.com%2Fimage%2Fsample001/image.png'
+  );
+  assert.equal(
+    track.coverKey,
+    '/imageproxy/https%3A%2F%2Fcdn.example.com%2Fimage%2Fsample001/image.png'
+  );
+
+  // HQPlayer reports "Loading..." with empty artist/album and length=0
+  const rawLoadingStatus = {
+    state: 2,
+    track: 1,
+    tracksTotal: 1,
+    position: 32,
+    length: 0,
+    min: 0,
+    sec: 32,
+    totalMin: 0,
+    totalSec: 0,
+    timestamp: Date.now(),
+    metadata: {
+      song: 'Loading...',
+      artist: '',
+      album: '',
+      uri: hqpUri,
+    },
+  };
+
+  const normalizedPl = normalizeLmsPlaylist(lmsRpc, bridge, 0, hqpUri);
+  const enriched = enrichStatusTiming(rawLoadingStatus, { lmsPlaylist: normalizedPl });
+  assert.equal(enriched.metadata.song, 'Sample Track');
+  assert.equal(enriched.metadata.artist, 'Sample Artist');
+  assert.equal(enriched.metadata.album, 'Sample Album');
+  assert.equal(enriched.metadata.coverKey, track.coverKey);
+  assert.equal(enriched.length, 178);
+  assert.equal(enriched.totalMin, 2);
+  assert.equal(enriched.totalSec, 58);
+
+  // Stale LMS metadata from an older HQPlayer URI must NOT overwrite a newer bridge stream URI
+  const nextUriStatus = {
+    ...rawLoadingStatus,
+    metadata: { ...rawLoadingStatus.metadata, uri: 'http://192.0.2.30:9000/hqp/00-11-22-33-44-66/138.flac' },
+  };
+  const notStale = enrichStatusTiming(nextUriStatus, { lmsPlaylist: normalizedPl });
+  assert.equal(notStale.metadata.song, 'Loading...');
+
+  // Radio stream fallback parses "Artist - Title" from current_title when remoteMeta has no artist
+  const radioTrack = extractLmsCurrentTrack(
+    { remote: 1, current_title: 'Miles Davis - So What', playlist_loop: [] },
+    bridge
+  );
+  assert.equal(radioTrack.artist, 'Miles Davis');
+  assert.equal(radioTrack.song, 'So What');
+});
+
+test('HQPlayerControl keeps LMS bridge active when gapless queueing raises tracksTotal to 2+', async () => {
+  const ctrl = new HQPlayerControl({ host: '192.0.2.20', controlPort: 4321 });
+  ctrl.cachedStatus = {
+    state: 2,
+    track: 2,
+    tracksTotal: 2,
+    metadata: {
+      song: 'Track 2',
+      uri: 'http://192.0.2.30:9000/hqp/00-11-22-33-44-66/138.flac',
+    },
+  };
+  const bridge = await ctrl.resolveLmsBridgeForCurrentHost();
+  assert.ok(bridge, 'should still resolve LMS bridge when tracksTotal === 2 with /hqp/ URI');
+  assert.equal(bridge.origin, 'http://192.0.2.30:9000');
+  assert.equal(bridge.playerId, '00:11:22:33:44:66');
+
+  // Native multi-track non-LMS playlist must still cut off LMS immediately
+  ctrl.cachedStatus = {
+    state: 2,
+    track: 2,
+    tracksTotal: 12,
+    metadata: { song: 'Local Track', uri: 'file:///music/2.flac' },
+  };
+  assert.equal(await ctrl.resolveLmsBridgeForCurrentHost(), null);
 });

@@ -4,6 +4,20 @@ All notable changes to **HQPlayer Dynamic Web Client** are documented below in *
 
 ---
 
+## [1.2.3] - 2026-12-22
+
+### English
+- **LMS / SpotOn Metadata & Album Cover Fix**: Automatically resolves real track title, artist, album, and high-resolution cover art from LMS `remoteMeta` and `/music/current/cover.jpg` whenever HQPlayer receives placeholder metadata (`Loading...`) or generic placeholder artwork (`/html/images/cover.png`).
+- **Gapless Multi-Track LMS Bridge Support**: Preserves LMS bridge pairing when gapless pre-queueing raises HQPlayer's `tracks_total` to `2+` with `/hqp/` URIs, keeping duration, playlist sync, transport, seek, and cover art intact.
+- **Faster Remote Stream Sync**: Added adaptive LMS polling (`1.2s` while metadata is unresolved, `2.5s` for remote streams) and `coverKey`-aware frontend cover cache invalidation.
+
+### 繁體中文
+- **修復 LMS／SpotOn 專輯封面與播放資訊顯示異常**：當 HQPlayer 收到佔位曲名（如 `Loading...`）或 LMS 預設灰碟封面（`/html/images/cover.png`）時，自動優先由 LMS `remoteMeta` 與 `/music/current/cover.jpg` 補齊真實歌名、演出者、專輯與高解析度封面。
+- **支援 LMS 無縫播放多曲目排隊（Gapless）**：當 LMS Bridge 預先排隊下一首導致 HQPlayer `tracks_total >= 2` 時，改以 `/hqp/` URI 精準維持 LMS 橋接，避免播放清單、總曲長、快轉與封面中斷。
+- **加速遠端串流資訊同步**：新增自適應 LMS 狀態輪詢（佔位資訊未解析時 `1.2s` 快速重試、遠端串流 `2.5s` 偵測切歌與封面變更）與前端 `coverKey` 封面快取更新。
+
+---
+
 ## [1.2.2] - 2026-12-04
 
 ### English

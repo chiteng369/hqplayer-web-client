@@ -6,7 +6,12 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const { URL } = require('url');
-const { HQPlayerControl, parseLmsBridgeUri } = require('./lib/hqplayer-control');
+const {
+  HQPlayerControl,
+  parseLmsBridgeUri,
+  isPlaceholderTitle,
+  isPlaceholderCoverUrl,
+} = require('./lib/hqplayer-control');
 const { HQPlayerMeter } = require('./lib/hqplayer-meter');
 const { discoverHQPlayerServers } = require('./lib/hqplayer-discovery');
 
@@ -88,7 +93,9 @@ function extractEmbeddedPictureBuffer(pictureStr) {
 
 function sanitizeHqpItemForClient(item, idxFallback) {
   const hasEmbedded = !!extractEmbeddedPictureBuffer(item.picture);
-  const picUrl = !hasEmbedded ? extractItemCoverUrl(item) : '';
+  const rawPicUrl = !hasEmbedded ? extractItemCoverUrl(item) : '';
+  const safeCover = item.cover && !isPlaceholderCoverUrl(item.cover) ? item.cover : '';
+  const safePicUrl = rawPicUrl && !isPlaceholderCoverUrl(rawPicUrl) ? rawPicUrl : '';
   return {
     index: item.index,
     displayNumber: item.index || idxFallback + 1,
@@ -97,7 +104,7 @@ function sanitizeHqpItemForClient(item, idxFallback) {
     album: item.album || '',
     year: item.year || '',
     length: item.length || 0,
-    cover: item.cover || picUrl || '',
+    cover: safeCover || safePicUrl || '',
     hasEmbeddedPicture: hasEmbedded,
     thumbPath: '',
     thumbUrl: hasEmbedded
@@ -318,12 +325,26 @@ function startActivePolling() {
       return;
     }
 
-    // Lightweight 8s LMS playlist change detection (captures edits made in external LMS UIs)
+    // Adaptive LMS metadata & playlist change detection:
+    // - 1.2s fast retry while HQPlayer still shows placeholder metadata ("Loading...")
+    // - 2.5s sync for remote streams (SpotOn/Spotify/Radio where tracks can advance in-place)
+    // - 6s lightweight check for regular LMS queues (captures external LMS UI edits)
+    const isLmsActive =
+      lastPlaylistPayload?.source === 'lms' ||
+      control.lmsBridgeByHost.has(config.host) ||
+      !!parseLmsBridgeUri(control.cachedStatus?.metadata?.uri || '');
+    const stNow = control.cachedStatus;
+    const isActivePlay = !!stNow && stNow.state !== 0;
+    const enrichedNow = stNow ? control.getEnrichedStatus(stNow) : null;
+    const metaUnresolved = isActivePlay && isPlaceholderTitle(enrichedNow?.metadata?.song || '');
+    const isRemoteLms = !!(control.cachedLmsTiming?.isRemote || control.cachedLmsPlaylist?.isRemote);
+    const lmsCheckInterval = metaUnresolved ? 1200 : (isActivePlay && isRemoteLms) ? 2500 : 6000;
+
     if (
       control.connected &&
       !lmsCheckInFlight &&
-      Date.now() - lastLmsCheckTs >= 8000 &&
-      (lastPlaylistPayload?.source === 'lms' || control.lmsBridgeByHost.has(config.host))
+      isLmsActive &&
+      Date.now() - lastLmsCheckTs >= lmsCheckInterval
     ) {
       lastLmsCheckTs = Date.now();
       lmsCheckInFlight = true;
@@ -332,14 +353,27 @@ function startActivePolling() {
         .then((sum) => {
           if (!sum) return;
           const prev = lastPlaylistPayload;
+          const prevTrack = prev?.currentTrack || null;
+          const nextTrack = sum.currentTrack || null;
+          const trackMetaChanged =
+            (nextTrack?.song || '') !== (prevTrack?.song || '') ||
+            (nextTrack?.artist || '') !== (prevTrack?.artist || '') ||
+            (nextTrack?.album || '') !== (prevTrack?.album || '') ||
+            (nextTrack?.coverKey || '') !== (prevTrack?.coverKey || '') ||
+            (nextTrack?.length || 0) !== (prevTrack?.length || 0);
+
           if (
             !prev ||
             prev.source !== 'lms' ||
             sum.timestamp !== prev.timestamp ||
             sum.activeIndex !== prev.activeIndex ||
-            sum.totalTracks !== prev.totalTracks
+            sum.totalTracks !== prev.totalTracks ||
+            trackMetaChanged
           ) {
             return refreshPlaylistNow();
+          }
+          if (control.cachedStatus) {
+            broadcast('status', control.getEnrichedStatus(control.cachedStatus));
           }
         })
         .catch(() => {})
@@ -406,8 +440,12 @@ function readJsonBody(req, maxBytes = 32 * 1024) {
   });
 }
 
-function proxyUrlImage(targetUrl, res, redirectsLeft = 4) {
+function proxyUrlImage(targetUrl, res, redirectsLeft = 4, { rejectPlaceholder = false } = {}) {
   return new Promise((resolve) => {
+    if (rejectPlaceholder && isPlaceholderCoverUrl(targetUrl)) {
+      resolve(false);
+      return;
+    }
     let parsed;
     try {
       parsed = new URL(targetUrl);
@@ -416,52 +454,68 @@ function proxyUrlImage(targetUrl, res, redirectsLeft = 4) {
       return;
     }
     const client = parsed.protocol === 'https:' ? https : http;
-    const req = client.get(parsed, { timeout: 4000 }, (upstream) => {
-      // Follow HTTP 301/302/303/307/308 redirects (HQPlayer /cover/current returns 307)
-      if (
-        redirectsLeft > 0 &&
-        [301, 302, 303, 307, 308].includes(upstream.statusCode) &&
-        upstream.headers.location
-      ) {
-        upstream.resume();
-        let nextUrl;
-        try {
-          nextUrl = new URL(upstream.headers.location, parsed).toString();
-        } catch {
-          resolve(false);
+    const req = client.get(
+      parsed,
+      {
+        timeout: 5000,
+        headers: { 'User-Agent': 'HQPlayer-Web-Client/1.2' },
+      },
+      (upstream) => {
+        // Follow HTTP 301/302/303/307/308 redirects (HQPlayer /cover/current & LMS /music/current/cover.jpg)
+        if (
+          redirectsLeft > 0 &&
+          [301, 302, 303, 307, 308].includes(upstream.statusCode) &&
+          upstream.headers.location
+        ) {
+          upstream.resume();
+          let nextUrl;
+          try {
+            nextUrl = new URL(upstream.headers.location, parsed).toString();
+          } catch {
+            resolve(false);
+            return;
+          }
+          if (rejectPlaceholder && isPlaceholderCoverUrl(nextUrl)) {
+            resolve(false);
+            return;
+          }
+          proxyUrlImage(nextUrl, res, redirectsLeft - 1, { rejectPlaceholder }).then(resolve);
           return;
         }
-        proxyUrlImage(nextUrl, res, redirectsLeft - 1).then(resolve);
-        return;
-      }
 
-      if (upstream.statusCode !== 200) {
-        upstream.resume();
-        resolve(false);
-        return;
-      }
-      const ctype = upstream.headers['content-type'] || 'image/jpeg';
-      const chunks = [];
-      let total = 0;
-      upstream.on('data', (c) => {
-        total += c.length;
-        if (total < 10 * 1024 * 1024) chunks.push(c);
-      });
-      upstream.on('end', () => {
-        if (total === 0) {
+        if (upstream.statusCode !== 200) {
+          upstream.resume();
           resolve(false);
           return;
         }
-        const buf = Buffer.concat(chunks);
-        res.writeHead(200, {
-          'Content-Type': ctype,
-          'Content-Length': buf.length,
-          'Cache-Control': 'no-store, no-cache, must-revalidate',
+        const ctype = String(upstream.headers['content-type'] || 'image/jpeg').trim();
+        if (/^(?:text\/|application\/(?:json|xml|javascript))/i.test(ctype)) {
+          upstream.resume();
+          resolve(false);
+          return;
+        }
+        const chunks = [];
+        let total = 0;
+        upstream.on('data', (c) => {
+          total += c.length;
+          if (total < 10 * 1024 * 1024) chunks.push(c);
         });
-        res.end(buf);
-        resolve(true);
-      });
-    });
+        upstream.on('end', () => {
+          if (total === 0) {
+            resolve(false);
+            return;
+          }
+          const buf = Buffer.concat(chunks);
+          res.writeHead(200, {
+            'Content-Type': ctype,
+            'Content-Length': buf.length,
+            'Cache-Control': 'no-store, no-cache, must-revalidate',
+          });
+          res.end(buf);
+          resolve(true);
+        });
+      }
+    );
     req.on('timeout', () => {
       req.destroy();
       resolve(false);
@@ -507,6 +561,32 @@ function extractItemCoverUrl(item) {
 
 async function handleCoverProxy(res) {
   let status = control.cachedStatus;
+  const stUri = status?.metadata?.uri || '';
+  const lms =
+    parseLmsBridgeUri(stUri) ||
+    (!stUri && (status?.tracksTotal || 0) <= 1 && lastPlaylistPayload?.source === 'lms'
+      ? control.lastLmsBridge
+      : null);
+
+  // 1. When playing via LMS HQPlayer Bridge, query LMS's authoritative current artwork FIRST.
+  //    (HQPlayer's PlaylistItem.cover is frozen at stream start and often holds LMS's generic
+  //    /html/images/cover.png placeholder during SpotOn / Spotify Connect / remote streaming.)
+  if (lms) {
+    const lmsCoverUrl = `${lms.origin}/music/current/cover.jpg?player=${encodeURIComponent(lms.playerId)}`;
+    const okCurrent = await proxyUrlImage(lmsCoverUrl, res, 4, { rejectPlaceholder: true });
+    if (okCurrent) return;
+
+    let cachedLmsArt = control.getLmsCurrentCoverUrl();
+    if (!cachedLmsArt) {
+      await control.getLmsPlaylistSummary().catch(() => null);
+      cachedLmsArt = control.getLmsCurrentCoverUrl();
+    }
+    if (cachedLmsArt) {
+      const okArt = await proxyUrlImage(cachedLmsArt, res, 4, { rejectPlaceholder: true });
+      if (okArt) return;
+    }
+  }
+
   let item = findMatchingPlaylistItem(status, control.cachedPlaylist);
 
   // If cachedPlaylist is stale after a track change, force-refresh PlaylistGet before serving cover
@@ -524,14 +604,14 @@ async function handleCoverProxy(res) {
     }
   }
 
-  // 1. Try matched playlist item's direct high-res cover URL
+  // 2. Try matched playlist item's direct high-res cover URL (skip generic LMS placeholders)
   const directCover = extractItemCoverUrl(item);
-  if (directCover) {
-    const ok = await proxyUrlImage(directCover, res);
+  if (directCover && !isPlaceholderCoverUrl(directCover)) {
+    const ok = await proxyUrlImage(directCover, res, 4, { rejectPlaceholder: true });
     if (ok) return;
   }
 
-  // 1b. Try matched playlist item's embedded base64 JPEG/PNG cover (HQPlayer Desktop local files)
+  // 2b. Try matched playlist item's embedded base64 JPEG/PNG cover (HQPlayer Desktop local files)
   const embedded = extractEmbeddedPictureBuffer(item?.picture);
   if (embedded) {
     res.writeHead(200, {
@@ -543,18 +623,10 @@ async function handleCoverProxy(res) {
     return;
   }
 
-  // 2. If playing via LMS HQPlayer Bridge, query LMS's authoritative current cover directly
-  const lms = parseLmsBridgeUri(status?.metadata?.uri || '');
-  if (lms) {
-    const lmsCoverUrl = `${lms.origin}/music/current/cover.jpg?player=${encodeURIComponent(lms.playerId)}`;
-    const ok = await proxyUrlImage(lmsCoverUrl, res);
-    if (ok) return;
-  }
-
-  // 3. Fallback to HQPlayer Embedded's built-in /cover/current
+  // 3. Fallback to HQPlayer Embedded's built-in /cover/current (skip generic LMS placeholders)
   if (config.host) {
     const hqpCoverUrl = `http://${config.host}:${config.webPort}/cover/current`;
-    const ok = await proxyUrlImage(hqpCoverUrl, res);
+    const ok = await proxyUrlImage(hqpCoverUrl, res, 4, { rejectPlaceholder: true });
     if (ok) return;
   }
 
@@ -850,6 +922,12 @@ async function handleRequest(req, res) {
         control.getStatus(),
         control.getPlaylist(),
       ]);
+      if (
+        parseLmsBridgeUri(status?.metadata?.uri || '') &&
+        (!control.cachedLmsPlaylist || isPlaceholderTitle(control.getEnrichedStatus(status)?.metadata?.song || ''))
+      ) {
+        await control.getLmsPlaylist().catch(() => null);
+      }
       sendJson(res, 200, { ok: true, config, info, volumeRange, status: control.getEnrichedStatus(status), playlist });
       if (sseClients.size === 0) setTimeout(stopActivePollingIfIdle, 2000);
       return;

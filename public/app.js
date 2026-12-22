@@ -1733,6 +1733,11 @@
 
   // --- Cover Art & Blurred Backdrop ---
   function getCurrentTrackCoverUrl(status) {
+    if (state.playlistMeta?.source === 'lms' && Array.isArray(state.playlist) && state.playlist.length > 0) {
+      const activeIdx = state.playlistMeta.activeIndex;
+      const byIdx = activeIdx >= 0 ? state.playlist.find((p) => p.index === activeIdx) : null;
+      if (byIdx && byIdx.thumbPath) return byIdx.thumbPath;
+    }
     const srcList = (Array.isArray(state.hqplayerPlaylist) && state.hqplayerPlaylist.length > 0)
       ? state.hqplayerPlaylist
       : state.playlist;
@@ -1787,6 +1792,7 @@
       status.metadata?.uri || '',
       status.metadata?.song || '',
       status.metadata?.album || '',
+      status.metadata?.coverKey || '',
       activeCoverUrl,
     ].join('|');
     if (!forceReload && key === state.lastCoverKey) return;
